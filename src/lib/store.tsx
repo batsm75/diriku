@@ -24,6 +24,7 @@ import {
   unlockAccount,
 } from "./auth";
 import { importKey } from "./crypto";
+import { clearReminders, scheduleReminders } from "./reminders";
 import { LogoMark, Wordmark } from "@/components/logo";
 
 type Phase = "loading" | "locked" | "ready";
@@ -219,6 +220,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (state) document.documentElement.setAttribute("data-theme", state.settings.theme);
   }, [state?.settings.theme, state]);
+
+  useEffect(() => {
+    if (phase !== "ready" || !state) return;
+    scheduleReminders(state);
+    return () => clearReminders();
+  }, [phase, state]);
 
   const patch = useCallback(
     (fn: (draft: AppState) => void) => {

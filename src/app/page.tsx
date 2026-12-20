@@ -538,7 +538,8 @@ export default function HomePage() {
           </nav>
         </div>
         <div className="border-t border-[color:var(--border)] px-5 py-5 text-center text-xs text-[color:var(--text-faint)]">
-          © 2026 Diriku · Dibuat untuk langkah kecil yang tidak menakutkan.
+          © 2026 Diriku v{process.env.NEXT_PUBLIC_APP_VERSION ?? ""} · Dibuat untuk
+          langkah kecil yang tidak menakutkan.
         </div>
       </footer>
     </>
