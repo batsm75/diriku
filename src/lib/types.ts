@@ -154,6 +154,7 @@ export interface Gamification {
   usedDates: ISODate[];
   badges: string[];
   bestStreak: number;
+  lastFreezeGrant?: number; // streak saat freeze terakhir diberikan
 }
 
 /* ---------- Evaluasi mingguan ---------- */
