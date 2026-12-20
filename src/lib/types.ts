@@ -26,7 +26,7 @@ export interface Profile {
 
 /* ---------- Asesmen (tipe 1 & tipe 2) ---------- */
 
-export type AnswerValue = number | string | string[];
+export type AnswerValue = number | string | string[] | number[];
 
 export interface Assessment {
   bankVersion: number;

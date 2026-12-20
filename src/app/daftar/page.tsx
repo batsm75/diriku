@@ -108,7 +108,7 @@ export default function DaftarPage() {
         consents: { ...consents, at: Date.now() },
       });
       setDone(true);
-      setTimeout(() => router.push("/beranda"), 650);
+      setTimeout(() => router.push("/onboarding"), 650);
     } catch (err) {
       setError(err instanceof AuthError ? err.message : "Pendaftaran gagal. Coba lagi.");
       setBusy(false);

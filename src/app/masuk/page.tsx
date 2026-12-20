@@ -27,7 +27,7 @@ function MasukForm() {
     setError(null);
     try {
       const state = await loginAccount(email, password);
-      router.push(state.profile.onboardingDone ? "/beranda" : "/beranda");
+      router.push(state.profile.onboardingDone ? "/beranda" : "/onboarding");
     } catch (err) {
       setError(err instanceof AuthError ? err.message : "Gagal masuk. Coba lagi.");
       setBusy(false);

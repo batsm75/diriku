@@ -561,3 +561,31 @@ body {
     transform: none;
   }
 }
+
+/* ---- getar halus saat batas pilihan tercapai ---- */
+@keyframes shake-x {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+.shake {
+  animation: shake-x 0.35s ease;
+}
+
+/* ---- lingkaran skala asesmen ---- */
+.scale-btn {
+  transition:
+    transform 0.45s var(--ease-spring),
+    background-color 0.3s,
+    border-color 0.3s,
+    color 0.3s;
+}
+
+.scale-btn:hover {
+  transform: translateY(-3px);
+}
+
+.scale-btn[data-selected="true"] {
+  transform: translateY(-4px) scale(1.06);
+}

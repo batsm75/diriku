@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { useApp } from "@/lib/store";
 import { Reveal } from "@/components/reveal";
 
@@ -11,7 +13,13 @@ const greetings = [
 ];
 
 export default function BerandaPage() {
+  const router = useRouter();
   const { state, logout } = useApp();
+
+  useEffect(() => {
+    if (!state.profile.onboardingDone) router.replace("/onboarding");
+  }, [state.profile.onboardingDone, router]);
+
   const hour = new Date().getHours();
   const greeting = greetings.find((g) => hour < g.until)?.text ?? "Halo";
   const dateStr = new Intl.DateTimeFormat("id-ID", {
@@ -20,6 +28,14 @@ export default function BerandaPage() {
     month: "long",
     year: "numeric",
   }).format(new Date());
+
+  if (!state.profile.onboardingDone) {
+    return (
+      <div className="grid min-h-[50vh] place-items-center text-[color:var(--text-muted)]">
+        Menyiapkan ruangmu…
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5">

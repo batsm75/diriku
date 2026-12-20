@@ -1,0 +1,214 @@
+import type {
+  AnswerValue,
+  AssessmentResult,
+  BigFive,
+  Riasec,
+} from "@/lib/types";
+
+const num = (a: AnswerValue | undefined): number =>
+  typeof a === "number" ? a : Number(a) || 0;
+
+const str = (a: AnswerValue | undefined): string =>
+  typeof a === "string" ? a : "";
+
+const arr = (a: AnswerValue | undefined): string[] =>
+  Array.isArray(a) ? a.map(String) : [];
+
+/** Skala 1..5 → 0..100. */
+const pct5 = (v: number) => Math.round(((v - 1) / 4) * 100);
+
+/** Item terbalik (label sudah dibalik di bank) dihitung langsung. */
+function dim(answers: Record<string, AnswerValue>, direct: string, reverse: string): number {
+  const d = num(answers[direct]);
+  const r = num(answers[reverse]);
+  if (!d && !r) return 50;
+  const values = [d, r].filter((v) => v > 0);
+  if (values.length === 0) return 50;
+  const avg = values.reduce((s, v) => s + v, 0) / values.length;
+  return pct5(avg);
+}
+
+const RIASEC_LABELS: Record<keyof Riasec, string> = {
+  R: "Realistis — tangan, alat, alam",
+  I: "Investigatif — riset & analisis",
+  A: "Artistik — karya & ekspresi",
+  S: "Sosial — membantu & mengajar",
+  E: "Enterprising — memimpin & meyakinkan",
+  C: "Konvensional — tertata & detail",
+};
+
+const RIASEC_FIELDS: Record<string, string[]> = {
+  R: ["teknik", "pertanian", "kesehatan fisik", "craft"],
+  I: ["riset", "data & analisis", "teknologi", "kedokteran"],
+  A: ["desain", "penulisan", "media", "seni pertunjukan"],
+  S: ["pengajaran", "konseling", "kesehatan", "layanan publik"],
+  E: ["wirausaha", "penjualan", "manajemen", "hukum & politik"],
+  C: ["akuntansi", "administrasi", "logistik", "perbankan"],
+};
+
+export function scoreAssessment(
+  answers: Record<string, AnswerValue>
+): AssessmentResult {
+  /* --- Big Five --- */
+  const bigFive: BigFive = {
+    openness: dim(answers, "o1", "o2r"),
+    conscientiousness: dim(answers, "c1", "c2r"),
+    extraversion: dim(answers, "e1", "e2r"),
+    agreeableness: dim(answers, "a1", "a2r"),
+    stability: dim(answers, "s1", "s2r"),
+  };
+
+  /* --- RIASEC --- */
+  const riasec = {} as Riasec;
+  (["R", "I", "A", "S", "E", "C"] as (keyof Riasec)[]).forEach((k) => {
+    const v = num(answers[`riasec_${k}`]);
+    riasec[k] = v > 0 ? pct5(v) : 30; // tidak dijawab → netral rendah
+  });
+  const riasecCode = (["R", "I", "A", "S", "E", "C"] as (keyof Riasec)[])
+    .sort((a, b) => riasec[b] - riasec[a])
+    .slice(0, 3)
+    .join("");
+
+  /* --- Emosi --- */
+  const mood = num(answers.mood) || 3;
+  const energy = num(answers.energy) || 3;
+  const sleep = num(answers.sleep) || 3;
+  const stress = num(answers.stress) || 3;
+  const riskFlag = stress >= 5 && (mood <= 2 || energy <= 2);
+
+  /* --- Pola --- */
+  const peakRaw = str(answers.peak);
+  const peak = (["pagi", "siang", "sore", "malam"].includes(peakRaw)
+    ? peakRaw
+    : "pagi") as AssessmentResult["patterns"]["peak"];
+
+  const barriers = arr(answers.barriers);
+  const motivationMap: Record<string, string> = {
+    hadiah: "hadiah & hasil",
+    bersalah: "rasa tidak ingin mengecewakan",
+    dukungan: "dukungan orang lain",
+    tujuan: "tujuan besar di depan mata",
+    bukti: "bukti pada diri sendiri",
+  };
+  const motivationRaw = str(answers.motivation);
+  const motivation = motivationMap[motivationRaw] ?? motivationRaw ?? "tujuan besar di depan mata";
+
+  const readinessVal = num(answers.ready) || 3;
+  const confidentVal = num(answers.confident) || 3;
+
+  return {
+    interests: arr(answers.interests),
+    values: arr(answers.values),
+    bigFive,
+    riasec,
+    riasecCode,
+    strengths: arr(answers.strengths),
+    emotion: { mood, energy, sleep, stress },
+    patterns: {
+      peak,
+      procrastinate: arr(answers.procrastinate),
+      motivationStyle: motivation,
+      energyNote: str(answers.energy_note),
+    },
+    barriers,
+    motivation,
+    readiness: {
+      ready: pct5(readinessVal || 3),
+      confident: pct5(confidentVal || 3),
+    },
+    riskFlag,
+  };
+}
+
+/* ============================================================
+   Penjelasan bahasa sehari-hari (sederhana, deterministik).
+   AI percakapan (v0.8) memakai ringkasan ini sebagai konteks.
+   ============================================================ */
+
+export function riasecFields(code: string): string[] {
+  return code.split("").flatMap((c) => RIASEC_FIELDS[c] ?? []).slice(0, 6);
+}
+
+export function riasecLabel(code: string): string {
+  return code
+    .split("")
+    .map((c) => RIASEC_LABELS[c as keyof Riasec] ?? c)
+    .join(" · ");
+}
+
+const band = (v: number): "rendah" | "sedang" | "tinggi" =>
+  v >= 66 ? "tinggi" : v >= 34 ? "sedang" : "rendah";
+
+export function explainProfile(r: AssessmentResult): string[] {
+  const p: string[] = [];
+
+  const topDim = (
+    [
+      ["Keterbukaan", r.bigFive.openness],
+      ["Kehati-hatian", r.bigFive.conscientiousness],
+      ["Ekstroversi", r.bigFive.extraversion],
+      ["Keramahan", r.bigFive.agreeableness],
+      ["Stabilitas emosi", r.bigFive.stability],
+    ] as [string, number][]
+  ).sort((a, b) => b[1] - a[1]);
+
+  p.push(
+    `Sisi terkuatmu tampak di ${topDim[0][0].toLowerCase()} (${topDim[0][1]}) dan ` +
+      `${topDim[1][0].toLowerCase()} (${topDim[1][1]}). `
+  );
+  if (band(topDim[4][1]) === "rendah") {
+    p.push(
+      "Stabilitas emosimu terlihat sedang — kabar baiknya, ini bukan sifat tetap: pola tidur, jeda dua menit, dan lingkungan yang menenangkan bisa mengangkatnya bertahap."
+    );
+  } else {
+    p.push(
+      "Kamu punya dasar stabilitas emosi yang cukup kuat untuk membangun rutinitas baru."
+    );
+  }
+
+  p.push(
+    `Gaya minatmu (${r.riasecCode}) condong ke ${riasecLabel(r.riasecCode).toLowerCase()}. `
+  );
+
+  if (r.patterns.peak === "malam") {
+    p.push(
+      "Kamu paling bersemangat di malam hari — jadwalku akan menaruh tugas berat di jam itu, dan versi 2 menit disiapkan untuk pagi yang berat."
+    );
+  } else {
+    p.push(
+      `Puncak energimu di ${r.patterns.peak} hari, jadi blok penting akan diutamakan ke sana.`
+    );
+  }
+
+  if (r.barriers.includes("motivasi")) {
+    p.push(
+      "Hambatan terbesarmu: motivasi yang memudar setelah beberapa hari. Karena itu Diriku menampilkan kembali alasan terbesarmu dan menjaga streak dengan jeda pemulihan."
+    );
+  } else if (r.barriers.includes("berat")) {
+    p.push(
+      "Hambatan terbesarmu: target yang terlalu berat. Aturan pertama kami — setiap kebiasaan punya versi 2 menit agar tidak pernah terasa menakutkan."
+    );
+  } else if (r.barriers.includes("bingung")) {
+    p.push(
+      "Hambatan terbesarmu: bingung harus mulai dari mana. AI akan memecah target besar jadi langkah pertama yang jelas setiap pagi."
+    );
+  } else if (r.barriers.length > 0) {
+    p.push(
+      `Hambatan yang kamu catat (${r.barriers
+        .map((b) => b.replace(/_/g, " "))
+        .join(", ")}) akan dipakai untuk menyusun rencana “jika…maka” milikmu.`
+    );
+  }
+
+  if (r.riskFlag) {
+    p.push(
+      "Catatan lembut: tingkat stresmu terlihat tinggi belakangan ini. Diriku bukan alat diagnosis — jika ini berlangsung lama atau memberat, bicaralah dengan profesional kesehatan jiwa (Healing119: 119 ekstensi 8)."
+    );
+  }
+
+  p.push(
+    "Semua ini gambaran, bukan vonis — dan gambaran ini bisa berubah. Ulangi asesmen beberapa bulan lagi untuk melihat perjalanannya."
+  );
+
+  return p;
+}
