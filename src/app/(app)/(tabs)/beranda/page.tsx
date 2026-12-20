@@ -14,6 +14,7 @@ import {
 import { getDailyQuote } from "@/lib/quotes";
 import { todayISO } from "@/lib/types";
 import { Reveal } from "@/components/reveal";
+import { BreathingButton } from "@/components/experimental/breathing";
 
 const greetings = [
   { until: 10, text: "Selamat pagi" },
@@ -150,15 +151,20 @@ export default function BerandaPage() {
 
       {/* ---- sapaan ---- */}
       <Reveal>
-        <p className="text-[0.75rem] uppercase tracking-[0.18em] text-[color:var(--text-faint)]">
-          {dateStr}
-        </p>
-        <h1 className="display mt-1.5 text-3xl">
-          {greetings.find((g) => new Date().getHours() < g.until)?.text ?? "Halo"},{" "}
-          <span className="display-italic text-[color:var(--accent)]">
-            {state.profile.nickname}.
-          </span>
-        </h1>
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-[0.75rem] uppercase tracking-[0.18em] text-[color:var(--text-faint)]">
+              {dateStr}
+            </p>
+            <h1 className="display mt-1.5 text-3xl">
+              {greetings.find((g) => new Date().getHours() < g.until)?.text ?? "Halo"},{" "}
+              <span className="display-italic text-[color:var(--accent)]">
+                {state.profile.nickname}.
+              </span>
+            </h1>
+          </div>
+          <BreathingButton />
+        </div>
       </Reveal>
 
       {/* ---- check-in mood ---- */}
