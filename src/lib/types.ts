@@ -220,6 +220,9 @@ export interface AppState {
   createdAt: number;
   updatedAt: number;
 
+  /** hasil asesmen sebelumnya (untuk melihat perkembangan) */
+  pastResults?: { at: number; result: AssessmentResult }[];
+
   /* --- bagian sensitif (di-enkripsi saat disimpan) --- */
   assessment: Assessment | null;
   journals: JournalEntry[];

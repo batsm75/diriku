@@ -101,6 +101,13 @@ export default function OnboardingPage() {
         step: 0,
         answers: {},
       };
+      // simpan hasil lama agar perkembangan bisa dibandingkan
+      if (prev.result) {
+        s.pastResults = [
+          ...(s.pastResults ?? []),
+          { at: prev.completedAt ?? Date.now(), result: prev.result },
+        ];
+      }
       s.assessment = {
         ...prev,
         bankVersion: BANK_VERSION,

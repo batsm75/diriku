@@ -106,8 +106,8 @@ export default function JadwalPage() {
     setAdding(false);
   }
 
-  /* ---------- belum asesmen ---------- */
-  if (!hasAssessment) {
+  /* ---------- belum asesmen & belum ada jadwal ---------- */
+  if (!hasAssessment && blocks.length === 0 && !generating) {
     return (
       <div className="space-y-5">
         <Reveal>
