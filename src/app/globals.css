@@ -1,0 +1,563 @@
+@import "tailwindcss";
+
+/* ============================================================
+   Diriku — design system
+   Nuansa: ruang aman yang tenang & hangat. Kaca (glass) di atas
+   hijau hutan, aksen sage untuk tindakan, amber untuk semangat.
+   Gerak memakai kurva kustom — sengaja bukan animasi bawaan AI.
+   ============================================================ */
+
+:root,
+[data-theme="dark"] {
+  --bg: #0a1a14;
+  --bg-2: #0e241c;
+  --bg-3: #123025;
+  --surface: rgba(255, 255, 255, 0.055);
+  --surface-strong: rgba(255, 255, 255, 0.1);
+  --border: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.2);
+  --text: #e9f2ec;
+  --text-muted: #9db8ab;
+  --text-faint: #6f8a7d;
+  --accent: #b9dcc9;
+  --accent-strong: #9ccbb4;
+  --accent-ink: #0a1a14;
+  --amber: #e9a23b;
+  --amber-soft: rgba(233, 162, 59, 0.16);
+  --clay: #d98e6a;
+  --danger: #e2685c;
+  --danger-soft: rgba(226, 104, 92, 0.14);
+  --good: #7fc8a0;
+  --shadow: 0 24px 48px -28px rgba(0, 0, 0, 0.75);
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg: #f3efe4;
+  --bg-2: #ece7d7;
+  --bg-3: #e3ddca;
+  --surface: rgba(255, 255, 255, 0.6);
+  --surface-strong: rgba(255, 255, 255, 0.92);
+  --border: rgba(18, 48, 40, 0.12);
+  --border-strong: rgba(18, 48, 40, 0.26);
+  --text: #123025;
+  --text-muted: #4d655a;
+  --text-faint: #7b8f85;
+  --accent: #1e4a3c;
+  --accent-strong: #16382d;
+  --accent-ink: #f3efe4;
+  --amber: #a86f14;
+  --amber-soft: rgba(168, 111, 20, 0.14);
+  --clay: #a85a36;
+  --danger: #b4453c;
+  --danger-soft: rgba(180, 69, 60, 0.12);
+  --good: #2e7d55;
+  --shadow: 0 24px 48px -30px rgba(18, 48, 40, 0.4);
+  color-scheme: light;
+}
+
+@theme inline {
+  --font-display: "Fraunces Variable", Georgia, "Times New Roman", serif;
+  --font-body: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-bg: var(--bg);
+  --color-bg2: var(--bg-2);
+  --color-bg3: var(--bg-3);
+  --color-surface: var(--surface);
+  --color-surface-strong: var(--surface-strong);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-ink: var(--text);
+  --color-muted: var(--text-muted);
+  --color-faint: var(--text-faint);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-ink: var(--accent-ink);
+  --color-amber: var(--amber);
+  --color-clay: var(--clay);
+  --color-danger: var(--danger);
+  --color-good: var(--good);
+}
+
+/* ---- kurva gerak kustom ---- */
+:root {
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.5, 1);
+  --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100dvh;
+  background:
+    radial-gradient(1200px 700px at 85% -10%, rgba(46, 110, 87, 0.28), transparent 60%),
+    radial-gradient(900px 600px at -10% 30%, rgba(30, 74, 60, 0.3), transparent 55%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 55%, var(--bg) 100%);
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-feature-settings: "ss01" on, "cv05" on;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* ---- butiran film halus: membuat permukaan terasa "dicetak", bukan datar AI ---- */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: -50%;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain-shift 1.4s steps(3) infinite;
+}
+
+@keyframes grain-shift {
+  0% { transform: translate(0, 0); }
+  33% { transform: translate(-2%, 1.5%); }
+  66% { transform: translate(1.5%, -2%); }
+  100% { transform: translate(0, 0); }
+}
+
+/* ---- kartu kaca ---- */
+.glass {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  backdrop-filter: blur(18px) saturate(1.35);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+[data-theme="light"] .glass {
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.glass-quiet {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+}
+
+.display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  letter-spacing: -0.02em;
+  line-height: 1.04;
+  font-weight: 560;
+}
+
+.display-italic {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 480;
+  letter-spacing: -0.01em;
+}
+
+/* ---- tombol ---- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  border-radius: 999px;
+  font-weight: 650;
+  font-size: 0.95rem;
+  padding: 0.85rem 1.5rem;
+  transition:
+    transform 0.45s var(--ease-spring),
+    box-shadow 0.4s var(--ease-soft),
+    background-color 0.3s var(--ease-soft),
+    border-color 0.3s var(--ease-soft),
+    opacity 0.3s;
+  will-change: transform;
+}
+
+.btn:active {
+  transform: scale(0.96);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 14px 30px -14px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  background: var(--accent-strong);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+}
+
+.btn-ghost:hover {
+  transform: translateY(-2px);
+  background: var(--surface-strong);
+}
+
+.btn-quiet {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.btn-quiet:hover {
+  background: var(--surface-strong);
+  transform: translateY(-1px);
+}
+
+.btn-danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
+}
+
+/* ---- reveal: kemunculan bertahap dengan blur, bukan fade polos ---- */
+.reveal {
+  opacity: 0;
+  transform: translateY(22px) scale(0.985);
+  filter: blur(6px);
+  transition:
+    opacity 0.9s var(--ease-expo),
+    transform 0.9s var(--ease-expo),
+    filter 0.9s var(--ease-expo);
+  transition-delay: var(--d, 0ms);
+}
+
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+/* ---- garis teks terkuak (mask) untuk judul ---- */
+.mask-line {
+  display: block;
+  overflow: hidden;
+}
+
+.mask-line > span {
+  display: block;
+  transform: translateY(110%);
+  transition: transform 1s var(--ease-expo);
+  transition-delay: var(--d, 0ms);
+}
+
+.is-in .mask-line > span,
+.mask-line.is-in > span {
+  transform: translateY(0);
+}
+
+/* ---- orb bernapas: motif utama Diriku (tarik napas, buka lagi) ---- */
+.breathe {
+  animation: breathe 7.5s var(--ease-in-out-soft) infinite;
+  transform-origin: center;
+}
+
+@keyframes breathe {
+  0%, 100% { transform: scale(0.96); opacity: 0.75; }
+  45% { transform: scale(1.05); opacity: 1; }
+  60% { transform: scale(1.05); opacity: 1; }
+}
+
+.orb-ring {
+  animation: orb-ring 7.5s var(--ease-in-out-soft) infinite;
+  transform-origin: center;
+}
+
+@keyframes orb-ring {
+  0%, 100% { transform: scale(1); opacity: 0.5; }
+  50% { transform: scale(1.18); opacity: 0.12; }
+}
+
+/* ---- percikan api kecil untuk streak ---- */
+.flame {
+  animation: flame 1.6s ease-in-out infinite alternate;
+  transform-origin: 50% 90%;
+}
+
+@keyframes flame {
+  0% { transform: skewX(-3deg) scaleY(1); }
+  50% { transform: skewX(3deg) scaleY(1.07); }
+  100% { transform: skewX(-2deg) scaleY(0.97); }
+}
+
+/* ---- centang tergambar (path draw) ---- */
+.tick path {
+  stroke-dasharray: 28;
+  stroke-dashoffset: 28;
+  transition: stroke-dashoffset 0.5s var(--ease-expo) 0.05s;
+}
+
+.tick.on path {
+  stroke-dashoffset: 0;
+}
+
+/* ---- cincin progres tergambar ---- */
+.ring-progress {
+  transition: stroke-dashoffset 1.2s var(--ease-expo);
+}
+
+/* ---- kilau lembut untuk skeleton ---- */
+.shimmer {
+  background: linear-gradient(
+    100deg,
+    var(--surface) 30%,
+    var(--surface-strong) 50%,
+    var(--surface) 70%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.8s linear infinite;
+}
+
+@keyframes shimmer {
+  to { background-position: -200% 0; }
+}
+
+/* ---- kemunculan spring untuk toast/check ---- */
+.pop {
+  animation: pop 0.55s var(--ease-spring) both;
+}
+
+@keyframes pop {
+  0% { transform: scale(0.7); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.slide-up {
+  animation: slide-up 0.7s var(--ease-expo) both;
+}
+
+@keyframes slide-up {
+  from { transform: translateY(26px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+/* ---- partikel debu melayang (latar hero) ---- */
+.drift {
+  animation: drift linear infinite;
+}
+
+@keyframes drift {
+  0% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(14px, -22px, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+/* ---- garis bawah tautan yang tertarik ---- */
+.link-draw {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  transition: background-size 0.5s var(--ease-expo);
+  padding-bottom: 2px;
+}
+
+.link-draw:hover {
+  background-size: 100% 1px;
+}
+
+/* ---- scrollbar halus ---- */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+/* ---- fokus terlihat (a11y) ---- */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* ---- input ---- */
+.field {
+  width: 100%;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 0.9rem 1.1rem;
+  font-size: 0.98rem;
+  transition: border-color 0.3s, background-color 0.3s, box-shadow 0.3s;
+}
+
+.field::placeholder {
+  color: var(--text-faint);
+}
+
+.field:focus {
+  outline: none;
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+/* ---- area pilihan (jawaban asesmen) ---- */
+.choice {
+  text-align: left;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 1rem 1.1rem;
+  transition:
+    transform 0.4s var(--ease-spring),
+    border-color 0.3s,
+    background-color 0.3s;
+}
+
+.choice:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+}
+
+.choice[data-selected="true"] {
+  border-color: color-mix(in srgb, var(--accent) 70%, transparent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+/* ---- tab bar bawah ---- */
+.tabbar {
+  background: color-mix(in srgb, var(--bg-2) 82%, transparent);
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  border-top: 1px solid var(--border);
+}
+
+.tab-item {
+  transition: transform 0.45s var(--ease-spring), color 0.3s;
+}
+
+.tab-item[data-active="true"] {
+  transform: translateY(-3px);
+}
+
+.tab-item[data-active="true"] .tab-dot {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.tab-dot {
+  opacity: 0;
+  transform: scale(0.4);
+  transition: opacity 0.4s var(--ease-expo), transform 0.5s var(--ease-spring);
+}
+
+/* ---- garis waktu jadwal ---- */
+.timeline-item {
+  transition: transform 0.4s var(--ease-spring), background-color 0.3s, border-color 0.3s;
+}
+
+.timeline-item:hover {
+  transform: translateX(4px);
+}
+
+/* ---- heatmap ---- */
+.heat-cell {
+  transition: transform 0.35s var(--ease-spring), outline-color 0.2s;
+}
+
+.heat-cell:hover {
+  transform: scale(1.35);
+  outline: 1px solid var(--border-strong);
+}
+
+/* ---- modal / sheet ---- */
+.sheet-in {
+  animation: sheet-in 0.55s var(--ease-expo) both;
+}
+
+@keyframes sheet-in {
+  from { transform: translateY(40px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.backdrop-in {
+  animation: backdrop-in 0.4s var(--ease-soft) both;
+}
+
+@keyframes backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ---- getaran halus saat mode krisis aktif (perhatian, bukan panik) ---- */
+.crisis-pulse {
+  animation: crisis-pulse 2.4s var(--ease-in-out-soft) infinite;
+}
+
+@keyframes crisis-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--danger) 0%, transparent); }
+  50% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--danger) 12%, transparent); }
+}
+
+/* ---- kurva sparkline mood ---- */
+.spark-path {
+  stroke-dasharray: 600;
+  stroke-dashoffset: 600;
+  animation: spark-draw 1.6s var(--ease-expo) 0.2s forwards;
+}
+
+@keyframes spark-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+/* ---- cetak laporan ---- */
+@media print {
+  body {
+    background: #fff !important;
+    color: #111 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .glass,
+  .glass-quiet {
+    border: 1px solid #ddd !important;
+    box-shadow: none !important;
+    background: #fff !important;
+    backdrop-filter: none !important;
+  }
+}
+
+/* ---- hormati preferensi gerak minimal ---- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  .mask-line > span {
+    transform: none;
+  }
+}
