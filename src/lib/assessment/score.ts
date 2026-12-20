@@ -17,12 +17,18 @@ const arr = (a: AnswerValue | undefined): string[] =>
 /** Skala 1..5 → 0..100. */
 const pct5 = (v: number) => Math.round(((v - 1) / 4) * 100);
 
-/** Item terbalik (label sudah dibalik di bank) dihitung langsung. */
+/**
+ * Gabungkan satu item langsung + satu item terbalik.
+ * Skala seragam (1 = sangat tidak setuju … 5 = sangat setuju):
+ * pada item terbalik, makin tinggi nilai = makin setuju dengan
+ * pernyataan kebalikan, jadi nilainya dibalik (6 − v) dulu.
+ */
 function dim(answers: Record<string, AnswerValue>, direct: string, reverse: string): number {
   const d = num(answers[direct]);
-  const r = num(answers[reverse]);
-  if (!d && !r) return 50;
-  const values = [d, r].filter((v) => v > 0);
+  const rRaw = num(answers[reverse]);
+  const values: number[] = [];
+  if (d > 0) values.push(d);
+  if (rRaw > 0) values.push(6 - rRaw);
   if (values.length === 0) return 50;
   const avg = values.reduce((s, v) => s + v, 0) / values.length;
   return pct5(avg);

@@ -35,6 +35,12 @@ export interface Assessment {
   step: number; // penunjuk jeda/lanjut (FR-06)
   answers: Record<string, AnswerValue>;
   result?: AssessmentResult;
+  /**
+   * Skala setuju sudah seragam (1 = sangat tidak setuju … 5 = sangat setuju).
+   * Jawaban item terbalik tersimpan lama (label terbalik) dibalik sekali
+   * saat muat — ditandai flag ini agar tidak dua kali.
+   */
+  scaleUniform?: boolean;
 }
 
 export interface BigFive {

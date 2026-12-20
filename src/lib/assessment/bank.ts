@@ -1,8 +1,11 @@
 /* ============================================================
-   Bank asesmen Diriku — 6 sesi pendek (PRD §7 & §6.2)
-   Butir disusun sendiri sebagai inspirasi kerangka ilmiah
-   (Big Five OCEAN, RIASEC/Holland, kekuatan karakter, nilai).
-   Bukan tes psikologi baku — lihat disclaimer di tiap sesi.
+   Bank asesmen Diriku — 6 sesi singkat, ±5 menit total
+   (PRD §7 & §6.2). Dipadatkan dengan pendekatan ala psikolog:
+   instrumen bentuk pendek — Big Five 10 butir (gaya TIPI,
+   dua butir per dimensi), RIASEC satu butir per tipe,
+   pilihan paksa sedikit, tanpa kolom teks opsional yang
+   tidak terpakai. Butir disusun sendiri sebagai inspirasi
+   kerangka ilmiah — bukan tes psikologi baku, bukan diagnosis.
    ============================================================ */
 
 export type QuestionType =
@@ -45,6 +48,7 @@ export interface Step {
 
 export const BANK_VERSION = 1;
 
+/** Skala seragam semua pernyataan setuju: 1 = kiri, 5 = kanan. */
 const SCALE_1_5: Question["scaleLabels"] = ["Sangat tidak setuju", "Sangat setuju"];
 
 export const BANK: Step[] = [
@@ -53,7 +57,7 @@ export const BANK: Step[] = [
     id: "minat",
     title: "Minat, hobi & nilai",
     subtitle: "Aktivitas yang bikin lupa waktu, dan hal yang kamu pegang.",
-    minutes: 3,
+    minutes: 1,
     required: true,
     questions: [
       {
@@ -78,9 +82,9 @@ export const BANK: Step[] = [
         id: "interests",
         type: "multi",
         title: "Aktivitas mana yang bikin kamu lupa waktu?",
-        hint: "Pilih sampai enam.",
+        hint: "Pilih sampai lima.",
         required: true,
-        max: 6,
+        max: 5,
         options: [
           { value: "membaca", label: "Membaca" },
           { value: "menulis", label: "Menulis" },
@@ -90,24 +94,11 @@ export const BANK: Step[] = [
           { value: "olahraga", label: "Olahraga" },
           { value: "teknologi", label: "Teknologi & coding" },
           { value: "memasak", label: "Memasak" },
-          { value: "berkebun", label: "Berkebun" },
           { value: "fotografi", label: "Fotografi & video" },
-          { value: "bisnis", label: "Berjualan & bisnis" },
-          { value: "meneliti", label: "Meneliti & mengulik" },
           { value: "mengajar", label: "Mengajar & membimbing" },
           { value: "jalan", label: "Jalan-jalan & petualangan" },
-          { value: "organisasi", label: "Berorganisasi" },
           { value: "film", label: "Film & cerita" },
-          { value: "refleksi", label: "Meditasi & refleksi diri" },
-          { value: "game", label: "Bermain game" },
         ],
-      },
-      {
-        id: "interest_topics",
-        type: "text",
-        title: "Topik apa yang paling ingin kamu dalami tahun ini?",
-        hint: "Satu atau dua kalimat sudah cukup.",
-        placeholder: "Mis. psikologi perilaku, desain produk, atau bahasa Jepang…",
       },
       {
         id: "values",
@@ -134,12 +125,12 @@ export const BANK: Step[] = [
     ],
   },
 
-  /* ---------- 2. Kepribadian (Big Five) ---------- */
+  /* ---------- 2. Kepribadian (Big Five — bentuk pendek) ---------- */
   {
     id: "kepribadian",
     title: "Kepribadian",
-    subtitle: "Lima dimensi besar — lima menit, jujur saja.",
-    minutes: 5,
+    subtitle: "Lima dimensi besar — sepuluh ketukan singkat, jujur saja.",
+    minutes: 1,
     required: false,
     questions: [
       {
@@ -152,7 +143,7 @@ export const BANK: Step[] = [
         id: "o2r",
         type: "scale",
         title: "Saya lebih suka rutinitas yang sudah terbukti daripada ide baru.",
-        scaleLabels: ["Sangat setuju", "Sangat tidak setuju"],
+        scaleLabels: SCALE_1_5,
       },
       {
         id: "c1",
@@ -164,7 +155,7 @@ export const BANK: Step[] = [
         id: "c2r",
         type: "scale",
         title: "Saya sering menunda pekerjaan sampai mendekati tenggat.",
-        scaleLabels: ["Sangat setuju", "Sangat tidak setuju"],
+        scaleLabels: SCALE_1_5,
       },
       {
         id: "e1",
@@ -176,7 +167,7 @@ export const BANK: Step[] = [
         id: "e2r",
         type: "scale",
         title: "Sendirian mengisi ulang tenaga saya lebih baik daripada ramai.",
-        scaleLabels: ["Sangat setuju", "Sangat tidak setuju"],
+        scaleLabels: SCALE_1_5,
       },
       {
         id: "a1",
@@ -188,7 +179,7 @@ export const BANK: Step[] = [
         id: "a2r",
         type: "scale",
         title: "Saya cepat menilai ketika orang lain tidak berlaku adil.",
-        scaleLabels: ["Sangat setuju", "Sangat tidak setuju"],
+        scaleLabels: SCALE_1_5,
       },
       {
         id: "s1",
@@ -200,7 +191,7 @@ export const BANK: Step[] = [
         id: "s2r",
         type: "scale",
         title: "Hal kecil bisa membuat saya stres berhari-hari.",
-        scaleLabels: ["Sangat setuju", "Sangat tidak setuju"],
+        scaleLabels: SCALE_1_5,
       },
     ],
   },
@@ -209,58 +200,52 @@ export const BANK: Step[] = [
   {
     id: "karier",
     title: "Minat karier & kekuatan",
-    subtitle: "Gaya aktivitasmu (RIASEC) dan lima kekuatan utama.",
-    minutes: 5,
+    subtitle: "Gaya aktivitasmu (RIASEC) dan tiga kekuatan utama.",
+    minutes: 1,
     required: false,
     questions: [
       {
         id: "riasec_R",
         type: "scale",
         title: "Memperbaiki alat, berkebun, atau bekerja dengan tangan di lapangan.",
-        hint: "Seberapa tertarik kamu pada aktivitas seperti ini?",
         scaleLabels: ["Tidak tertarik", "Sangat tertarik"],
       },
       {
         id: "riasec_I",
         type: "scale",
         title: "Menyelidiki sebab-sebab sesuatu dan memecahkan teka-teki analitis.",
-        hint: "Seberapa tertarik kamu pada aktivitas seperti ini?",
         scaleLabels: ["Tidak tertarik", "Sangat tertarik"],
       },
       {
         id: "riasec_A",
         type: "scale",
         title: "Membuat karya, menulis, atau mendesain sesuatu yang baru.",
-        hint: "Seberapa tertarik kamu pada aktivitas seperti ini?",
         scaleLabels: ["Tidak tertarik", "Sangat tertarik"],
       },
       {
         id: "riasec_S",
         type: "scale",
         title: "Membantu orang lain belajar, menyemangati, atau merawat.",
-        hint: "Seberapa tertarik kamu pada aktivitas seperti ini?",
         scaleLabels: ["Tidak tertarik", "Sangat tertarik"],
       },
       {
         id: "riasec_E",
         type: "scale",
         title: "Memimpin tim, meyakinkan orang, atau membangun usaha.",
-        hint: "Seberapa tertarik kamu pada aktivitas seperti ini?",
         scaleLabels: ["Tidak tertarik", "Sangat tertarik"],
       },
       {
         id: "riasec_C",
         type: "scale",
         title: "Menata data, mengatur detail, dan mengikuti prosedur yang rapi.",
-        hint: "Seberapa tertarik kamu pada aktivitas seperti ini?",
         scaleLabels: ["Tidak tertarik", "Sangat tertarik"],
       },
       {
         id: "strengths",
         type: "multi",
         title: "Kekuatan mana yang paling terasa dirimu?",
-        hint: "Pilih lima — ini yang akan dipakai AI untuk membangun jadwalmu.",
-        max: 5,
+        hint: "Pilih tiga — ini yang akan dipakai AI untuk membangun jadwalmu.",
+        max: 3,
         options: [
           { value: "ingin_tahu", label: "Rasa ingin tahu" },
           { value: "ketekunan", label: "Ketekunan" },
@@ -268,14 +253,10 @@ export const BANK: Step[] = [
           { value: "keberanian", label: "Keberanian" },
           { value: "kreativitas", label: "Kreativitas" },
           { value: "kepemimpinan", label: "Kepemimpinan" },
-          { value: "humor", label: "Humor" },
-          { value: "apresiasi", label: "Apresiasi keindahan" },
-          { value: "pengampunan", label: "Pengampunan" },
-          { value: "bangkit", label: "Bangkit dari kegagalan" },
           { value: "empati", label: "Empati" },
           { value: "optimisme", label: "Optimisme" },
           { value: "disiplin", label: "Disiplin" },
-          { value: "penghargaan", label: "Menghargai orang lain" },
+          { value: "bangkit", label: "Bangkit dari kegagalan" },
         ],
       },
     ],
@@ -286,7 +267,7 @@ export const BANK: Step[] = [
     id: "emosi",
     title: "Kondisi emosi & pola",
     subtitle: "Gambaran ringan tentang kondisimu belakangan ini — bukan diagnosis.",
-    minutes: 3,
+    minutes: 0.5,
     required: false,
     questions: [
       {
@@ -341,21 +322,15 @@ export const BANK: Step[] = [
           { value: "mood", label: "Mood rendah" },
         ],
       },
-      {
-        id: "energy_note",
-        type: "text",
-        title: "Kapan biasanya tenagamu paling cepat habis?",
-        placeholder: "Mis. setelah makan siang, atau jam 21.00…",
-      },
     ],
   },
 
-  /* ---------- 5. Hambatan & alasan terbesar (WAJIB) ---------- */
+  /* ---------- 5. Hambatan, alasan & kesiapan (WAJIB) ---------- */
   {
     id: "hambatan",
     title: "Hambatan & alasan terbesar",
     subtitle: "Jujur saja di sini — tidak ada jawaban yang salah.",
-    minutes: 3,
+    minutes: 1,
     required: true,
     questions: [
       {
@@ -386,17 +361,32 @@ export const BANK: Step[] = [
           "Mis. Aku ingin lulus tepat waktu dan tidak lagi mengecewakan orang tuaku…",
       },
       {
-        id: "ifthen",
-        type: "text",
-        title: "Rencana jika…maka (opsional)",
-        hint: "Pola: “Jika [hambatan] terjadi, maka saya akan [aksi kecil]”.",
-        placeholder: "Jika malas muncul, maka saya akan mulai 2 menit dulu.",
+        id: "motivation",
+        type: "single",
+        title: "Apa yang paling memantikmu bertahan?",
+        hint: "Satu gaya motivasi yang paling terasa padamu.",
+        required: true,
+        options: [
+          { value: "tujuan", label: "Tujuan besar di depan mata" },
+          { value: "bukti", label: "Bukti pada diri sendiri" },
+          { value: "dukungan", label: "Dukungan orang lain" },
+          { value: "hadiah", label: "Hadiah & hasil kecil" },
+          { value: "bersalah", label: "Agar tidak mengecewakan" },
+        ],
       },
       {
-        id: "before_quit",
-        type: "text",
-        title: "Kenapa dulu kamu berhenti? (opsional)",
-        placeholder: "Ceritakan singkat — ini membantu AI tidak mengulang pola yang sama.",
+        id: "ready",
+        type: "scale",
+        title: "Saya siap memulai perubahan mulai minggu ini.",
+        required: true,
+        scaleLabels: SCALE_1_5,
+      },
+      {
+        id: "confident",
+        type: "scale",
+        title: "Saya yakin bisa menjaga perubahan ini.",
+        required: true,
+        scaleLabels: SCALE_1_5,
       },
     ],
   },
@@ -406,7 +396,7 @@ export const BANK: Step[] = [
     id: "batasan",
     title: "Batasan jadwal",
     subtitle: "Agar jadwal yang disusun muat di hidup nyata.",
-    minutes: 2,
+    minutes: 0.5,
     required: false,
     questions: [
       {
@@ -426,22 +416,6 @@ export const BANK: Step[] = [
         type: "days",
         title: "Hari apa yang paling sibuk?",
         hint: "Ketuk untuk memilih.",
-      },
-      {
-        id: "fixed",
-        type: "multi",
-        title: "Jam tetap apa yang wajib ada?",
-        hint: "Boleh lebih dari satu.",
-        max: 5,
-        options: [
-          { value: "kuliah", label: "Kuliah" },
-          { value: "kerja", label: "Kerja" },
-          { value: "les", label: "Kelas / les tambahan" },
-          { value: "olahraga", label: "Olahraga rutin" },
-          { value: "ibadah", label: "Ibadah" },
-          { value: "commute", label: "Perjalanan (commute)" },
-          { value: "none", label: "Tidak ada — fleksibel" },
-        ],
       },
       {
         id: "free_hours",

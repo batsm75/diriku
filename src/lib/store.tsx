@@ -50,6 +50,26 @@ export function useApp(): AppContextValue {
   return ctx;
 }
 
+/* ---------------- migrasi skala seragam (v1.1.0) ----------------
+   Sebelumnya label ujung item terbalik dibalik per pertanyaan;
+   kini semua pernyataan memakai 1 = sangat tidak setuju …
+   5 = sangat setuju, sehingga nilai tersimpan lama pada lima
+   item terbalik dibalik sekali saat state dimuat.              */
+
+const REVERSE_SCALE_IDS = ["o2r", "c2r", "e2r", "a2r", "s2r"];
+
+function migrateScaleUniform(s: AppState): AppState {
+  const a = s.assessment;
+  if (!a || a.scaleUniform) return s;
+  const answers = { ...a.answers };
+  for (const id of REVERSE_SCALE_IDS) {
+    const v = answers[id];
+    if (typeof v === "number" && v >= 1 && v <= 5) answers[id] = 6 - v;
+  }
+  s.assessment = { ...a, answers, scaleUniform: true };
+  return s;
+}
+
 /* ---------------- splash ---------------- */
 
 function Splash() {
@@ -202,7 +222,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         router.replace("/daftar");
         return;
       }
-      const loaded = await unpackState(doc, key);
+      const loaded = migrateScaleUniform(await unpackState(doc, key));
       keyRef.current = key;
       emailRef.current = session.email;
       stateRef.current = loaded;
@@ -328,7 +348,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if (!ok) return "Kata sandi tidak cocok dengan cadangan ini.";
         const keyB64 = await deriveKeyBytes(password, payload.salt);
         const key = await importKey(keyB64);
-        const loaded = await unpackState(payload.doc, key);
+        const loaded = migrateScaleUniform(await unpackState(payload.doc, key));
         const freshDoc = await packState(loaded, key);
         await kvSet(stateKey(emailRef.current), freshDoc);
         saveKeyBytes(emailRef.current, keyB64);

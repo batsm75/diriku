@@ -510,7 +510,7 @@ export default function EvaluasiPage() {
           )}
         </div>
         <button onClick={retakeAssessment} className="btn btn-quiet mt-4 !py-2.5 text-sm">
-          Ulangi asesmen (±25 menit)
+          Ulangi asesmen (±5 menit)
         </button>
         <p className="mt-3 text-[0.76rem] text-[color:var(--text-faint)]">
           Disarankan setiap 3 bulan — hasil boleh berubah, dan itu bagus.

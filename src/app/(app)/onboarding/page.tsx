@@ -39,6 +39,7 @@ export default function OnboardingPage() {
           startedAt: Date.now(),
           step: 0,
           answers: {},
+          scaleUniform: true,
         };
         s.assessment = {
           ...prev,
@@ -100,6 +101,7 @@ export default function OnboardingPage() {
         startedAt: Date.now(),
         step: 0,
         answers: {},
+        scaleUniform: true,
       };
       // simpan hasil lama agar perkembangan bisa dibandingkan
       if (prev.result) {

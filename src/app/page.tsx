@@ -23,7 +23,7 @@ const faqs = [
   },
   {
     q: "Berapa lama proses pengenalan dirinya?",
-    a: "Sekitar 25 menit total, dibagi menjadi sesi-sesi pendek 2–7 menit. Anda boleh menjeda kapan saja dan melanjutkan dalam 7 hari — tidak ada yang hilang.",
+    a: "Sekitar 5 menit total — dipadatkan seperti instrumen psikologi singkat: Big Five sepuluh pernyataan, RIASEC satu per tipe, lalu beberapa ketukan cepat. Anda boleh menjeda kapan saja dan melanjutkan dalam 7 hari — tidak ada yang hilang.",
   },
   {
     q: "Bagaimana Diriku menjaga data saya?",
@@ -46,8 +46,8 @@ const faqs = [
 const steps = [
   { t: "Daftar & persetujuan", d: "Verifikasi usia 18+, persetujuan eksplisit atas data sensitif." },
   { t: "Minat, hobi, nilai", d: "Aktivitas yang bikin Anda bersemangat dan nilai hidup yang dipegang." },
-  { t: "Kepribadian", d: "Lima dimensi Big Five — ringkas, dalam 5 menit." },
-  { t: "Minat karier & kekuatan", d: "Gaya RIASEC dan lima kekuatan karakter utama." },
+  { t: "Kepribadian", d: "Lima dimensi Big Five — sepuluh pernyataan singkat." },
+  { t: "Minat karier & kekuatan", d: "Gaya RIASEC dan tiga kekuatan karakter utama." },
   { t: "Kondisi emosi & pola", d: "Mood, energi, tidur, jam paling produktif, pemicu menunda." },
   { t: "Hambatan & alasan terbesar", d: "Mengapa dulu berhenti, dan mengapa kini ingin berubah." },
   { t: "Batasan jadwal", d: "Jam kuliah/kerja, jam tidur, hari sibuk." },
@@ -335,7 +335,7 @@ export default function HomePage() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <MaskHeading
               className="display text-[clamp(1.7rem,3.6vw,2.5rem)]"
-              lines={["Delapan langkah, kurang dari 25 menit."]}
+              lines={["Delapan langkah, kurang dari 5 menit."]}
             />
             <Reveal>
               <p className="max-w-sm text-sm text-[color:var(--text-muted)]">
