@@ -144,6 +144,9 @@ export interface ChatMessage {
   at: number;
   crisis?: boolean;
   contextNote?: string;
+  /** aksi cepat yang bisa ditekan di balasan AI */
+  action?: "lighten";
+  actionTaken?: boolean;
 }
 
 /* ---------- Gamifikasi ---------- */

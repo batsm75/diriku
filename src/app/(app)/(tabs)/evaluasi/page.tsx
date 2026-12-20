@@ -18,6 +18,8 @@ import type { WeeklyReview } from "@/lib/types";
 import { addDaysISO, todayISO } from "@/lib/types";
 import { randomId } from "@/lib/crypto";
 import { Reveal } from "@/components/reveal";
+import { CrisisPanel } from "@/components/crisis-panel";
+import { detectCrisis } from "@/lib/ai/crisis";
 import {
   IconChart,
   IconMoon,
@@ -103,6 +105,7 @@ export default function EvaluasiPage() {
   const [busyReview, setBusyReview] = useState(false);
   const [journalText, setJournalText] = useState("");
   const [toast, setToast] = useState<string | null>(null);
+  const [journalCrisis, setJournalCrisis] = useState(false);
 
   const stats = useMemo(() => weekStats(state), [state]);
   const streak = useMemo(() => currentStreak(state), [state]);
@@ -190,7 +193,8 @@ export default function EvaluasiPage() {
       void earned;
     });
     setJournalText("");
-    flash(`Jurnal tersimpan · +${XP_EVENTS.journal} XP`);
+    if (detectCrisis(text)) setJournalCrisis(true);
+    else flash(`Jurnal tersimpan · +${XP_EVENTS.journal} XP`);
   }
 
   function deleteJournal(id: string) {
@@ -228,6 +232,12 @@ export default function EvaluasiPage() {
           <p className="pop glass-quiet px-4 py-2.5 text-center text-[0.83rem] font-medium">
             {toast}
           </p>
+        </div>
+      )}
+
+      {journalCrisis && (
+        <div className="mb-2">
+          <CrisisPanel compact onDismiss={() => setJournalCrisis(false)} />
         </div>
       )}
 
