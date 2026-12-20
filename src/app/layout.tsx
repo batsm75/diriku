@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/fraunces";
 import "@fontsource-variable/plus-jakarta-sans";
 import "./globals.css";
+import { ServiceWorkerRegister } from "@/components/sw-register";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://diriku.vercel.app";
 
@@ -31,6 +32,14 @@ export const metadata: Metadata = {
   authors: [{ name: "Diriku" }],
   category: "health & fitness",
   alternates: { canonical: "/" },
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [
+      { url: "/favicon.png", sizes: "64x64", type: "image/png" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
   openGraph: {
     type: "website",
     locale: "id_ID",
@@ -76,6 +85,7 @@ export default function RootLayout({
     <html lang="id" data-theme="dark" suppressHydrationWarning>
       <body className="grain antialiased">
         {children}
+        <ServiceWorkerRegister />
         <script
           dangerouslySetInnerHTML={{
             __html: `(function(){try{var t=localStorage.getItem("diriku.theme");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}})();`,

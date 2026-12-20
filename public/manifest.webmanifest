@@ -1,0 +1,19 @@
+{
+  "name": "Diriku — Kenali dirimu, nyalakan lagi semangat",
+  "short_name": "Diriku",
+  "description": "Teman kecil untuk pengenalan diri dan psikologi: asesmen singkat, jadwal harian yang disusun AI, kebiasaan versi 2 menit, dan pendamping yang tidak menghakimi.",
+  "lang": "id",
+  "dir": "ltr",
+  "start_url": "/beranda",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a1a14",
+  "theme_color": "#0a1a14",
+  "categories": ["health", "lifestyle", "productivity"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

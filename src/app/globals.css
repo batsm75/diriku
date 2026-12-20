@@ -532,6 +532,14 @@ body {
   .no-print {
     display: none !important;
   }
+  .grain::after {
+    display: none !important;
+  }
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
   .glass,
   .glass-quiet {
     border: 1px solid #ddd !important;

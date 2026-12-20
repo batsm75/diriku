@@ -385,6 +385,9 @@ export default function PengaturanPage() {
       {/* ---- data & privasi ---- */}
       <Card title="Data & privasi" delay={260}>
         <div className="space-y-2.5">
+          <Link href="/laporan" className="btn btn-quiet w-full !justify-start">
+            ⬗ Cetak laporan pengenalan diri (PDF)
+          </Link>
           <button onClick={() => exportJSON(state)} className="btn btn-quiet w-full !justify-start">
             ⬇ Unduh semua data (JSON)
           </button>
