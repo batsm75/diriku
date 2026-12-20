@@ -10,8 +10,8 @@ import {
   type ReactNode,
 } from "react";
 import { useRouter } from "next/navigation";
-import type { AppState } from "./types";
-import { kvGet, kvSet, stateKey } from "./db";
+import type { AccountRecord, AppState } from "./types";
+import { accountKey, kvGet, kvSet, stateKey } from "./db";
 import { packState, unpackState, type SerializedState } from "./state";
 import {
   AuthError,
@@ -23,7 +23,8 @@ import {
   resetLocalAccount,
   unlockAccount,
 } from "./auth";
-import { importKey } from "./crypto";
+import { deriveKeyBytes, importKey, verifyPassword } from "./crypto";
+import { saveKeyBytes } from "./auth";
 import { clearReminders, scheduleReminders } from "./reminders";
 import { LogoMark, Wordmark } from "@/components/logo";
 
@@ -35,6 +36,10 @@ interface AppContextValue {
   patch: (fn: (draft: AppState) => void) => void;
   flush: () => Promise<void>;
   logout: () => Promise<void>;
+  /** Susun payload cadangan terenkripsi (berisi salt+verifier+state). */
+  exportBackup: () => Promise<string | null>;
+  /** Pulihkan dari payload cadangan. Null = berhasil. */
+  importBackup: (json: string, password: string) => Promise<string | null>;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -281,6 +286,63 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [lockEmail]
   );
 
+  const exportBackup = useCallback(async (): Promise<string | null> => {
+    if (!stateRef.current || !keyRef.current) return null;
+    const email = emailRef.current;
+    const account = await kvGet<AccountRecord>(accountKey(email));
+    if (!account) return null;
+    const doc = await packState(stateRef.current, keyRef.current);
+    return JSON.stringify({
+      kind: "diriku-backup",
+      v: 1,
+      at: Date.now(),
+      email,
+      salt: account.salt,
+      verifier: account.verifier,
+      doc,
+    });
+  }, []);
+
+  const importBackup = useCallback(
+    async (json: string, password: string): Promise<string | null> => {
+      try {
+        const payload = JSON.parse(json) as {
+          kind?: string;
+          email?: string;
+          salt?: string;
+          verifier?: string;
+          doc?: SerializedState;
+        };
+        if (
+          payload.kind !== "diriku-backup" ||
+          !payload.doc ||
+          !payload.salt ||
+          !payload.verifier
+        ) {
+          return "File cadangan tidak valid.";
+        }
+        if (payload.email !== emailRef.current) {
+          return `Cadangan ini milik ${payload.email} — bukan akun yang sedang terbuka.`;
+        }
+        const ok = await verifyPassword(password, payload.salt, payload.verifier);
+        if (!ok) return "Kata sandi tidak cocok dengan cadangan ini.";
+        const keyB64 = await deriveKeyBytes(password, payload.salt);
+        const key = await importKey(keyB64);
+        const loaded = await unpackState(payload.doc, key);
+        const freshDoc = await packState(loaded, key);
+        await kvSet(stateKey(emailRef.current), freshDoc);
+        saveKeyBytes(emailRef.current, keyB64);
+        keyRef.current = key;
+        stateRef.current = loaded;
+        setState(loaded);
+        return null;
+      } catch {
+        return "Cadangan gagal dibaca — file rusak atau bukan milik Diriku.";
+      }
+    },
+    []
+  );
+
   if (phase === "loading" || !state) return <Splash />;
 
   if (phase === "locked") {
@@ -289,7 +351,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   return (
     <AppContext.Provider
-      value={{ state, email: state.email, patch, flush, logout }}
+      value={{
+        state,
+        email: state.email,
+        patch,
+        flush,
+        logout,
+        exportBackup,
+        importBackup,
+      }}
     >
       {children}
     </AppContext.Provider>

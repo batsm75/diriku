@@ -9,6 +9,15 @@ import {
 } from "@/lib/reminders";
 import { exportHabitCSV, exportJSON, exportMoodCSV } from "@/lib/export";
 import { resetLocalAccount } from "@/lib/auth";
+import {
+  cloudConfigured,
+  cloudConnect,
+  cloudDelete,
+  cloudDisconnect,
+  cloudDownload,
+  cloudSession,
+  cloudUpload,
+} from "@/lib/cloud";
 import { Reveal } from "@/components/reveal";
 
 const aiStyles = [
@@ -86,14 +95,20 @@ function Toggle({
 }
 
 export default function PengaturanPage() {
-  const { state, patch, logout } = useApp();
+  const { state, patch, logout, exportBackup, importBackup } = useApp();
   const [notif, setNotif] = useState<"ya" | "ditolak" | "tak-ada" | "default">("default");
   const [nicknameDraft, setNicknameDraft] = useState(state.profile.nickname);
   const [savedNick, setSavedNick] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [cloudEmail, setCloudEmail] = useState<string | null>(null);
+  const [cloudPw, setCloudPw] = useState("");
+  const [cloudBusy, setCloudBusy] = useState(false);
 
   useEffect(() => {
     setNotif(canNotify());
+    if (cloudConfigured) {
+      void cloudSession().then((s) => setCloudEmail(s?.user.email ?? null));
+    }
   }, []);
 
   function flash(msg: string) {
@@ -148,6 +163,68 @@ export default function PengaturanPage() {
       s.profile.consents.at = Date.now();
     });
     flash("Data sensitif dihapus & persetujuan dicabut.");
+  }
+
+  async function connectAndBackup() {
+    if (!cloudPw) return flash("Masukkan kata sandi akunmu dulu.");
+    setCloudBusy(true);
+    try {
+      const err = await cloudConnect(state.email, cloudPw);
+      if (err) return flash(err);
+      const payload = await exportBackup();
+      if (!payload) return flash("Gagal menyusun cadangan.");
+      const upErr = await cloudUpload(JSON.parse(payload));
+      if (upErr) return flash(upErr);
+      const s = await cloudSession();
+      setCloudEmail(s?.user.email ?? null);
+      setCloudPw("");
+      flash("Tersambung & cadangan pertama terunggah ✓");
+    } finally {
+      setCloudBusy(false);
+    }
+  }
+
+  async function backupNow() {
+    setCloudBusy(true);
+    try {
+      const payload = await exportBackup();
+      if (!payload) return flash("Gagal menyusun cadangan.");
+      const err = await cloudUpload(JSON.parse(payload));
+      flash(err ?? "Cadangan terunggah ✓");
+    } finally {
+      setCloudBusy(false);
+    }
+  }
+
+  async function restoreFromCloud() {
+    if (!cloudPw) return flash("Masukkan kata sandi untuk membuka cadangan.");
+    setCloudBusy(true);
+    try {
+      const payload = await cloudDownload();
+      if (!payload) return flash("Belum ada cadangan di awan.");
+      const err = await importBackup(payload, cloudPw);
+      flash(err ?? "Data dipulihkan dari cadangan ✓");
+      if (!err) setCloudPw("");
+    } finally {
+      setCloudBusy(false);
+    }
+  }
+
+  async function removeCloudBackup() {
+    if (!window.confirm("Hapus cadangan dari awan? Data lokal tetap aman.")) return;
+    setCloudBusy(true);
+    try {
+      const err = await cloudDelete();
+      flash(err ?? "Cadangan awan dihapus.");
+    } finally {
+      setCloudBusy(false);
+    }
+  }
+
+  async function disconnectCloud() {
+    await cloudDisconnect();
+    setCloudEmail(null);
+    flash("Cadangan awan diputus (file di awan tetap ada).");
   }
 
   const version = process.env.NEXT_PUBLIC_APP_VERSION ?? "dev";
@@ -413,6 +490,92 @@ export default function PengaturanPage() {
             🗑 Hapus akun &amp; seluruh data
           </button>
         </div>
+      </Card>
+
+      {/* ---- cadangan awan ---- */}
+      <Card title="Cadangan awan (opsional)" delay={280}>
+        {!cloudConfigured ? (
+          <p className="text-sm leading-relaxed text-[color:var(--text-muted)]">
+            Fitur ini belum dikonfigurasi pada instalasi ini. Aplikasi tetap berfungsi
+            penuh secara lokal.
+          </p>
+        ) : (
+          <>
+            <p className="text-sm leading-relaxed text-[color:var(--text-muted)]">
+              Salinan terenkripsi dari data di perangkatmu, disimpan di Supabase milikmu
+              sendiri. Payload hanya bisa dibuka dengan kata sandi — server tidak punya
+              kuncinya.
+            </p>
+
+            <div className="mt-3.5 rounded-xl border border-[color:var(--border)] bg-[color:var(--surface)] px-4 py-3 text-sm">
+              Status:{" "}
+              {cloudEmail ? (
+                <strong className="text-[color:var(--good)]">
+                  tersambung sebagai {cloudEmail}
+                </strong>
+              ) : (
+                <span className="text-[color:var(--text-muted)]">belum tersambung</span>
+              )}
+            </div>
+
+            <div className="mt-3 flex flex-wrap gap-2">
+              <input
+                type="password"
+                className="field !w-44 flex-1"
+                placeholder="Kata sandi akun"
+                value={cloudPw}
+                onChange={(e) => setCloudPw(e.target.value)}
+                autoComplete="current-password"
+              />
+            </div>
+
+            <div className="mt-3 flex flex-wrap gap-2">
+              {!cloudEmail ? (
+                <button
+                  onClick={() => void connectAndBackup()}
+                  disabled={cloudBusy}
+                  className="btn btn-primary !py-2.5 text-sm"
+                >
+                  {cloudBusy ? "Menyambungkan…" : "Sambungkan & cadangkan"}
+                </button>
+              ) : (
+                <>
+                  <button
+                    onClick={() => void backupNow()}
+                    disabled={cloudBusy}
+                    className="btn btn-primary !py-2.5 text-sm"
+                  >
+                    Cadangkan sekarang
+                  </button>
+                  <button
+                    onClick={() => void restoreFromCloud()}
+                    disabled={cloudBusy}
+                    className="btn btn-quiet !py-2.5 text-sm"
+                  >
+                    Pulihkan
+                  </button>
+                  <button
+                    onClick={() => void removeCloudBackup()}
+                    disabled={cloudBusy}
+                    className="btn btn-ghost !py-2.5 text-sm"
+                  >
+                    Hapus cadangan
+                  </button>
+                  <button
+                    onClick={() => void disconnectCloud()}
+                    className="btn btn-ghost !py-2.5 text-sm"
+                  >
+                    Putuskan
+                  </button>
+                </>
+              )}
+            </div>
+            <p className="mt-3 text-[0.74rem] leading-relaxed text-[color:var(--text-faint)]">
+              Gunakan kata sandi yang sama dengan akun lokal agar kunci enkripsinya
+              cocok. Cadangan bersifat opsional — cabut kapan saja.
+            </p>
+          </>
+        )}
       </Card>
 
       {/* ---- bantuan ---- */}
