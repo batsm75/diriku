@@ -23,7 +23,7 @@ const faqs = [
   },
   {
     q: "Berapa lama proses pengenalan dirinya?",
-    a: "Sekitar beberapa menit. Versi eksperimen ini memakai butir refleksi buatan sendiri, belum tervalidasi sebagai instrumen psikologi baku. Hasil bukan diagnosis dan harus ditinjau psikolog.",
+    a: "Sekitar beberapa menit. Asesmen ini memakai butir refleksi buatan sendiri, belum tervalidasi sebagai instrumen psikologi baku. Hasil bukan diagnosis dan harus ditinjau psikolog.",
   },
   {
     q: "Bagaimana Diriku menjaga data saya?",
@@ -129,7 +129,7 @@ export default function HomePage() {
         operatingSystem: "Web",
         inLanguage: "id",
         description:
-          "Aplikasi refleksi diri eksperimental dengan laporan minat karier dan kepribadian untuk ditinjau psikolog. Bukan tes tervalidasi, diagnosis, atau terapi.",
+          "Aplikasi refleksi diri dengan laporan minat karier dan kepribadian untuk ditinjau psikolog. Bukan tes tervalidasi, diagnosis, atau terapi.",
         offers: { "@type": "Offer", price: "0", priceCurrency: "IDR" },
         browserRequirements: "Mendukung browser modern",
       },

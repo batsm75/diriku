@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     template: "%s · Diriku",
   },
   description:
-    "Diriku adalah teman kecil untuk pengenalan diri dan psikologi: asesmen reflektif eksperimental, laporan pengenalan diri, minat karier, dan pendamping yang tidak menghakimi. Bukan diagnosis atau tes psikologi tervalidasi.",
+    "Diriku adalah teman kecil untuk pengenalan diri dan psikologi: asesmen reflektif, laporan pengenalan diri, minat karier, dan pendamping yang tidak menghakimi. Bukan diagnosis atau tes psikologi tervalidasi.",
   keywords: [
     "pengenalan diri",
     "asesmen kepribadian",

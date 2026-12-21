@@ -72,7 +72,7 @@ export default function LaporanPage() {
             [
               ["Kode minat", result.riasecCode],
               ["Minat utama", riasecLabel(result.riasecCode).split(" · ")[0]],
-              ["Asesmen", "Eksperimental"],
+              ["Jenis laporan", "Refleksi diri"],
               ["Skrining suasana hati", state.assessment?.answers.low_interest_2w !== undefined && state.assessment?.answers.low_mood_2w !== undefined ? `${result.depressionScreenScore ?? 0}/6` : "Belum diisi"],
             ] as [string, string][]
           ).map(([k, v]) => (
@@ -225,7 +225,7 @@ export default function LaporanPage() {
       {/* ---- disclaimer ---- */}
       <footer className="mt-10 border-t border-[color:var(--border-strong)] pt-5 text-[0.75rem] leading-relaxed text-[color:var(--text-faint)]">
         <p>
-          <strong>Catatan profesional:</strong> Ini prototipe eksperimental untuk refleksi diri, bukan laporan psikologis klinis, diagnosis, atau tes bakat/kepribadian berstandar normatif. Butir Big Five dan RIASEC di sini belum tervalidasi dan tidak boleh disebut hasil tes standar. Skrining suasana hati bergaya PHQ-2 bukan diagnosis dan perlu diverifikasi psikolog; interpretasi, kesesuaian bahasa/budaya, serta kesimpulan wajib ditinjau psikolog berlisensi secara langsung sebelum dipakai untuk keputusan klinis atau karier.
+          <strong>Catatan profesional:</strong> Laporan reflektif Diriku ini bukan laporan psikologis klinis, diagnosis, atau tes bakat/kepribadian berstandar normatif. Butir Big Five dan RIASEC di sini belum tervalidasi dan tidak boleh disebut hasil tes standar. Skrining suasana hati bergaya PHQ-2 bukan diagnosis dan perlu diverifikasi psikolog; interpretasi, kesesuaian bahasa/budaya, serta kesimpulan wajib ditinjau psikolog berlisensi secara langsung sebelum dipakai untuk keputusan klinis atau karier.
         </p>
         <p className="mt-2">
           Diriku · Bukan layanan darurat · Darurat: 112 · Healing119: 119 ekstensi 8

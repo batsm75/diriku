@@ -1,5 +1,5 @@
 /* ============================================================
-   Bank refleksi eksperimen Diriku — enam bagian singkat, bukan instrumen klinis tervalidasi
+   Bank refleksi diri Diriku — enam bagian singkat, bukan instrumen klinis tervalidasi
    (PRD §7 & §6.2). Dipadatkan dengan pendekatan ala psikolog:
    instrumen bentuk pendek — Big Five 10 butir buatan sendiri dan RIASEC satu butir per tipe,
    pilihan paksa sedikit, tanpa kolom teks opsional yang

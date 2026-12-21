@@ -133,7 +133,7 @@ export default function OnboardingPage() {
   return (
     <div className="mx-auto max-w-2xl pb-10">
       {/* ---- kepala: logo, progres, langkah ---- */}
-      <div className="mb-4 rounded-xl border border-[color:var(--border)] p-3 text-xs leading-relaxed text-[color:var(--text-muted)]">Versi eksperimen: bukan tes psikologi baku/tervalidasi atau diagnosis. Hasil minat dan kepribadian hanya bahan refleksi dan harus ditinjau psikolog untuk penggunaan profesional.</div>
+      <div className="mb-4 rounded-xl border border-[color:var(--border)] p-3 text-xs leading-relaxed text-[color:var(--text-muted)]">Asesmen reflektif Diriku: bukan tes psikologi baku/tervalidasi atau diagnosis. Hasil minat dan kepribadian hanya bahan refleksi dan harus ditinjau psikolog untuk penggunaan profesional.</div>
       <div className="sticky top-0 z-30 -mx-4 bg-[color-mix(in_srgb,var(--bg)_86%,transparent)] px-4 pb-4 pt-3 backdrop-blur-xl sm:-mx-6 sm:px-6">
         <div className="flex items-center gap-3">
           <button

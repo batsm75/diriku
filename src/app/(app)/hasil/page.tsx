@@ -335,7 +335,7 @@ export default function HasilPage() {
         </Link>
         <p className="mt-3 text-[0.8rem] text-[color:var(--text-faint)]">
           Laporan dapat dicetak/disimpan sebagai PDF untuk bahan diskusi dengan psikolog.
-          Asesmen ini eksperimental dan perlu ditinjau profesional.
+          Hasil reflektif ini bukan tes psikologi tervalidasi dan perlu ditinjau psikolog.
         </p>
       </Reveal>
     </div>

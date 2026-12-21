@@ -140,7 +140,7 @@ export function generateReply(raw: string, s: AppState): ChatReply {
   ) {
     return {
       text:
-        `Di versi eksperimen ini aku tidak lagi menyusun atau mengubah jadwal. Aku bisa membantu meninjau minat, kekuatan yang kamu laporkan, dan pilihan kegiatan di laporan pengenalan dirimu.`,
+        `Aku tidak menyusun atau mengubah jadwal. Aku bisa membantu meninjau minat, kekuatan yang kamu laporkan, dan pilihan kegiatan di laporan pengenalan dirimu.`,
       crisis: false,
     };
   }

@@ -258,7 +258,7 @@ export default function DaftarPage() {
                 checked={consents.aiProcessing}
                 onChange={(v) => setConsents((c) => ({ ...c, aiProcessing: v }))}
               >
-                Saya setuju jawaban asesmen diproses secara lokal untuk menghasilkan refleksi profil dan laporan. Saya memahami hasil eksperimen ini bukan diagnosis atau tes psikologi tervalidasi dan perlu ditinjau psikolog.
+                Saya setuju jawaban asesmen diproses secara lokal untuk menghasilkan refleksi profil dan laporan. Saya memahami hasil refleksi ini bukan diagnosis atau tes psikologi tervalidasi dan perlu ditinjau psikolog.
               </ConsentCheck>
             </fieldset>
 

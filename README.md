@@ -2,12 +2,9 @@
 
 **Kenali dirimu, nyalakan lagi semangat berubah — lewat langkah kecil.**
 
-Web app pengenalan diri & psikologi dengan AI pendamping untuk mahasiswa dan dewasa muda
-(18+). Menyelesaikan masalah utama: *semangat awal yang melemah* — dengan asesmen singkat,
-jadwal harian yang disusun AI, kebiasaan versi 2 menit, "Alasan Terbesar Saya", streak
-dengan jeda pemulihan, mood & jurnal, evaluasi mingguan, dan mode krisis yang sungguh-sungguh.
+Web app pengenalan diri untuk dewasa (18+) dengan laporan reflektif tentang kepribadian, minat, dan kemungkinan arah karier. Jawaban asesmen juga mencatat hobi serta bidang pekerjaan impian dan dapat diekspor sebagai PDF untuk bahan diskusi bersama psikolog. Aplikasi tidak lagi menyusun jadwal otomatis dari asesmen.
 
-> **Bukan diagnosis, bukan terapi, bukan layanan darurat.** Untuk keadaan darurat:
+> **Bukan tes psikologi tervalidasi, diagnosis, terapi, atau layanan darurat.** Isi laporan harus ditinjau psikolog berlisensi untuk interpretasi profesional. Untuk keadaan darurat:
 > **112** · Healing119 Kemenkes: **119 ekstensi 8** (healing119.id).
 
 ## ✨ Fitur (sesuai PRD)
@@ -15,12 +12,11 @@ dengan jeda pemulihan, mood & jurnal, evaluasi mingguan, dan mode krisis yang su
 | Kebutuan | Status |
 | --- | --- |
 | Daftar/masuk lokal, verifikasi 18+, persetujuan eksplisit | ✅ FR-01/03 |
-| Asesmen Tipe 1 (minat, Big Five, RIASEC, kekuatan, nilai) | ✅ FR-04 |
+| Asesmen reflektif (minat, butir Big Five/RIASEC, kekuatan, nilai, hobi & bidang impian) | ✅ Diriku 1.2.0 |
 | Asesmen Tipe 2 (emosi, pola, hambatan, motivasi, kesiapan) | ✅ FR-05 |
 | Jeda & lanjut asesmen (tersimpan otomatis) | ✅ FR-06 |
-| Profil diri + penjelasan bahasa sehari-hari + radar | ✅ FR-07 |
-| Jadwal harian & kebiasaan otomatis oleh AI (offline) | ✅ FR-08 |
-| Edit jadwal (tambah/hapus blok, susun ulang AI) | ✅ FR-09 |
+| Laporan profil, minat karier, keterampilan eksplorasi & refleksi suasana hati | ✅ Diriku 1.2.0 |
+| Penyusunan jadwal otomatis dari asesmen | — Tidak digunakan di alur saat ini |
 | Kebiasaan + versi 2 menit | ✅ FR-10 |
 | Streak + jeda pemulihan (freeze), XP, level, lencana | ✅ FR-11 |
 | "Alasan Terbesar Saya" & pengingat saat menurun | ✅ FR-12 |
@@ -29,13 +25,13 @@ dengan jeda pemulihan, mood & jurnal, evaluasi mingguan, dan mode krisis yang su
 | Chat AI pendamping & pelatih dengan konteks profil | ✅ FR-15 |
 | Deteksi krisis 2 lapis + mode penanganan krisis | ✅ FR-16 |
 | Evaluasi mingguan + keputusan terapkan/tidak | ✅ FR-17 |
-| Ekspor laporan (cetak/PDF) + data mentah JSON/CSV | ✅ FR-18 |
+| Laporan refleksi dapat dicetak/disimpan sebagai PDF + ekspor data JSON/CSV | ✅ Diriku 1.2.0 |
 | Hapus akun & seluruh data | ✅ FR-19 |
 | Gaya AI, pengingat, tema gelap/terang | ✅ FR-20 |
 | Ulang asesmen + riwayat perbandingan | ✅ FR-21 |
 | PWA (ikon layar utama, mode luring) | ✅ FR-23 |
 | Pusat bantuan & kontak darurat | ✅ FR-24 |
-| Tab bar 4 menu: Beranda · Jadwal · Evaluasi · Pengaturan | ✅ FR-25 |
+| Tab bar: Beranda · Laporan · Evaluasi · Pengaturan | ✅ Diriku 1.2.0 |
 | Beranda: aktivitas dari AI + alasan + progres/streak/Why | ✅ FR-26 |
 | Kutipan harian (pustaka kurasi; adapter API siap) | ✅ FR-27/29 |
 
@@ -45,8 +41,8 @@ dengan jeda pemulihan, mood & jurnal, evaluasi mingguan, dan mode krisis yang su
 - **Tailwind CSS v4** + design system custom (kaca/hijau hutan, animasi kurva kustom)
 - **Local-first**: IndexedDB + **PBKDF2-SHA256 (210rb iterasi)** untuk kata sandi,
   **AES-GCM 256** untuk jurnal/jawaban asesmen/percakapan (FR: terenkripsi tanpa kunci)
-- **Mesin AI offline** (`src/lib/ai/*`): penjadwal, penjelas profil, chat, evaluasi mingguan,
-  deteksi krisis — deterministik, tanpa API key; port adapter untuk LLM asli tersedia
+- Analisis profil, RIASEC dan ringkasan laporan memakai penskoran deterministik/offline; bukan AI generatif.
+- Skrining suasana hati dua butir bergaya PHQ-2 hanya untuk indikasi tindak lanjut, bukan diagnosis.
 - **Supabase** (opsional): cadangan awan terenkripsi + RLS per pengguna
 - **PWA**: manifest + service worker (mode luring)
 
@@ -90,12 +86,13 @@ npm run build && npm start   # produksi
 
 ## 📌 Strategi versi, commit & tag (rollback)
 
-Setiap perubahan di-commit dengan **pesan berawalan versi** dan ditandai tag:
+Setiap rilis resmi di-commit dengan **pesan berawalan versi** dan dapat ditandai tag:
 
 | Tag | Arti |
 | --- | --- |
 | `v0.x.y` | Rilis stabil — **selalu dalam kondisi build lolos** dan bisa dijalankan |
-| `ex-v0.x.y` | **Eksperimen** — perubahan percobaan; boleh tidak stabil |
+| `ex-v0.x.y` | **Eksperimen historis** — perubahan percobaan; boleh tidak stabil |
+| `v1.2.0` | Laporan pengenalan diri dan alur asesmen reflektif resmi |
 | `v1.0.0` | Rilis stabil pertama |
 
 ### Jika eksperimen bermasalah → rollback
