@@ -99,10 +99,7 @@ export default function HasilPage() {
             <IconShield width="17" height="17" /> Catatan lembut untukmu
           </p>
           <p className="mt-2 text-sm leading-relaxed text-[color:var(--text-muted)]">
-            Tingkat stresmu terlihat tinggi belakangan ini. Diriku bukan alat
-            diagnosis — jika kondisi ini berlangsung lama atau memberat, bicaralah
-            dengan profesional. Kamu juga bisa menghubungi Healing119 (119 ekstensi 8,
-            gratis &amp; anonim).
+            Jawaban skrining suasana hati memberi sinyal bahwa percakapan lebih lanjut mungkin bermanfaat. Ini bukan diagnosis. Hubungi psikolog atau tenaga kesehatan jiwa untuk evaluasi langsung. Bila kamu merasa dalam bahaya, hubungi 112 atau Healing119 (119 ekstensi 8).
           </p>
         </Reveal>
       )}
@@ -306,8 +303,7 @@ export default function HasilPage() {
           )}
         </div>
         <p className="mt-4 text-sm leading-relaxed text-[color:var(--text-muted)]">
-          Hambatan ini bukan aib — justru bahan bakar. AI akan menyiapkan rencana
-          “jika…maka” untuk tiap poin di atas.
+          Hambatan yang kamu laporkan adalah konteks untuk memahami kebutuhan dan dukungan yang mungkin membantu.
         </p>
       </Reveal>
 
@@ -334,12 +330,12 @@ export default function HasilPage() {
 
       {/* ---- CTA ---- */}
       <Reveal delay={440} className="mt-8 text-center">
-        <Link href="/jadwal" className="btn btn-primary">
-          Susun jadwal &amp; kebiasaanku
+        <Link href="/laporan" className="btn btn-primary">
+          Buka laporan analisis &amp; evaluasi
         </Link>
         <p className="mt-3 text-[0.8rem] text-[color:var(--text-faint)]">
-          Semua jawaban tersimpan terenkripsi di perangkatmu. Ulang asesmen kapan saja
-          untuk melihat perubahannya.
+          Laporan dapat dicetak/disimpan sebagai PDF untuk bahan diskusi dengan psikolog.
+          Asesmen ini eksperimental dan perlu ditinjau profesional.
         </p>
       </Reveal>
     </div>

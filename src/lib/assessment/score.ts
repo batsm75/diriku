@@ -80,7 +80,15 @@ export function scoreAssessment(
   const energy = num(answers.energy) || 3;
   const sleep = num(answers.sleep) || 3;
   const stress = num(answers.stress) || 3;
-  const riskFlag = stress >= 5 && (mood <= 2 || energy <= 2);
+  // Ambang PHQ-2 >=3 adalah penanda skrining untuk tindak lanjut, bukan diagnosis.
+  const frequency = (id: string): number | null => {
+    const value = Number(answers[id]);
+    return Number.isInteger(value) && value >= 0 && value <= 3 ? value : null;
+  };
+  const interestFrequency = frequency("low_interest_2w");
+  const moodFrequency = frequency("low_mood_2w");
+  const depressionScreenScore = (interestFrequency ?? 0) + (moodFrequency ?? 0);
+  const riskFlag = interestFrequency !== null && moodFrequency !== null && depressionScreenScore >= 3;
 
   /* --- Pola --- */
   const peakRaw = str(answers.peak);
@@ -123,6 +131,7 @@ export function scoreAssessment(
       confident: pct5(confidentVal || 3),
     },
     riskFlag,
+    depressionScreenScore,
   };
 }
 
@@ -133,6 +142,19 @@ export function scoreAssessment(
 
 export function riasecFields(code: string): string[] {
   return code.split("").flatMap((c) => RIASEC_FIELDS[c] ?? []).slice(0, 6);
+}
+
+const CAREER_SKILLS: Record<string, string[]> = {
+  R: ["pemecahan masalah praktis", "keselamatan kerja", "keterampilan teknis sesuai bidang"],
+  I: ["berpikir analitis", "riset dan literasi data", "pemecahan masalah"],
+  A: ["komunikasi visual/verbal", "proses kreatif", "portofolio karya"],
+  S: ["mendengar aktif", "kolaborasi", "fasilitasi dan komunikasi empatik"],
+  E: ["komunikasi persuasif", "negosiasi", "perencanaan dan inisiatif"],
+  C: ["ketelitian", "pengelolaan informasi", "perencanaan dan dokumentasi"],
+};
+
+export function careerSkillSuggestions(code: string): string[] {
+  return [...new Set(code.split("").flatMap((letter) => CAREER_SKILLS[letter] ?? []))].slice(0, 6);
 }
 
 export function riasecLabel(code: string): string {
@@ -178,11 +200,11 @@ export function explainProfile(r: AssessmentResult): string[] {
 
   if (r.patterns.peak === "malam") {
     p.push(
-      "Kamu paling bersemangat di malam hari — jadwalku akan menaruh tugas berat di jam itu, dan versi 2 menit disiapkan untuk pagi yang berat."
+      "Kamu melaporkan energi paling terasa di malam hari; gunakan ini sebagai petunjuk refleksi, bukan aturan tetap."
     );
   } else {
     p.push(
-      `Puncak energimu di ${r.patterns.peak} hari, jadi blok penting akan diutamakan ke sana.`
+      `Kamu melaporkan energi paling terasa di ${r.patterns.peak} hari; gunakan ini sebagai petunjuk refleksi, bukan aturan tetap.`
     );
   }
 
@@ -202,13 +224,13 @@ export function explainProfile(r: AssessmentResult): string[] {
     p.push(
       `Hambatan yang kamu catat (${r.barriers
         .map((b) => b.replace(/_/g, " "))
-        .join(", ")}) akan dipakai untuk menyusun rencana “jika…maka” milikmu.`
+        .join(", ")}) bisa menjadi bahan refleksi tentang dukungan atau strategi yang terasa cocok bagimu.`
     );
   }
 
   if (r.riskFlag) {
     p.push(
-      "Catatan lembut: tingkat stresmu terlihat tinggi belakangan ini. Diriku bukan alat diagnosis — jika ini berlangsung lama atau memberat, bicaralah dengan profesional kesehatan jiwa (Healing119: 119 ekstensi 8)."
+      "Catatan lembut: jawaban skrining suasana hati menunjukkan perlunya percakapan lebih lanjut. Ini bukan diagnosis. Sebaiknya hubungi psikolog atau tenaga kesehatan jiwa untuk evaluasi langsung. Jika kamu merasa dalam bahaya, hubungi layanan darurat setempat (112) atau Healing119 (119 ekstensi 8)."
     );
   }
 

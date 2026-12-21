@@ -38,7 +38,7 @@ export function openingMessage(s: AppState): string {
   const whyLine = s.why
     ? ` Aku ingat alasanmu: “${s.why.slice(0, 90)}${s.why.length > 90 ? "…" : ""}”`
     : "";
-  return `${base}${whyLine}\n\nMau ngobrol soal apa — jadwal, perasaan, atau progresmu?`;
+  return `${base}${whyLine}\n\nMau ngobrol soal hasil asesmen, minat karier, perasaan, atau progresmu?`;
 }
 
 export function generateReply(raw: string, s: AppState): ChatReply {
@@ -75,7 +75,7 @@ export function generateReply(raw: string, s: AppState): ChatReply {
           "Oke, kelelahan itu data. Jangan dilawan dengan memaksa — atur ulang.",
           "Ah, wajar banget. Badan bukan mesin, bro/sis."
         ) +
-        "\n\nCoba ini sekarang: berdiri, minum, lalu sentuh satu kebiasaan versi 2 menit saja. Setelah itu boleh berhenti dulu. Mau aku ringankan jadwal hari ini?",
+        "\n\nCoba ini sekarang: berdiri, minum, lalu sentuh satu kebiasaan versi 2 menit saja. Setelah itu boleh berhenti dulu. Mau kita lihat lagi laporan pengenalan dirimu?",
       crisis: false,
       action: "lighten",
     };
@@ -140,10 +140,8 @@ export function generateReply(raw: string, s: AppState): ChatReply {
   ) {
     return {
       text:
-        `Siap. Kupangkas blok yang menuntut dan sisakan yang penting saja — ` +
-        `ingat, versi 2 menit tetap sah hari ini. Tekan tombol di bawah untuk menerapkan.`,
+        `Di versi eksperimen ini aku tidak lagi menyusun atau mengubah jadwal. Aku bisa membantu meninjau minat, kekuatan yang kamu laporkan, dan pilihan kegiatan di laporan pengenalan dirimu.`,
       crisis: false,
-      action: "lighten",
     };
   }
 
@@ -163,7 +161,7 @@ export function generateReply(raw: string, s: AppState): ChatReply {
         `• Keterbukaan ${r.bigFive.openness}, Kehati-hatian ${r.bigFive.conscientiousness}, ` +
         `Ekstroversi ${r.bigFive.extraversion}, Keramahan ${r.bigFive.agreeableness}, Stabilitas ${r.bigFive.stability}.\n` +
         `• Puncak energi: ${r.patterns.peak}. Hambatan utama: ${r.barriers[0]?.replace(/_/g, " ") ?? "belum dicatat"}.\n\n` +
-        `Ingat: ini gambaran, bukan vonis. Mau kubantu terapkan ke jadwal hari ini?`,
+        `Ingat: ini gambaran, bukan vonis. Mau kubantu meninjau laporan pengenalan dirimu?`,
       crisis: false,
     };
   }
@@ -229,7 +227,7 @@ export function generateReply(raw: string, s: AppState): ChatReply {
     text:
       `Aku mendengar, ${nick}. Daripada memberimu target besar, coba kita mulai dari sini:\n\n` +
       `${q}\n\n` +
-      `Atau tekan salah satu topik cepat di bawah: jadwal, perasaan, atau progresmu.`,
+      `Atau tekan salah satu topik cepat di bawah: hasil asesmen, perasaan, atau progresmu.`,
     crisis: false,
   };
 }

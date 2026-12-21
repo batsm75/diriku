@@ -14,12 +14,12 @@ const items = [
     ),
   },
   {
-    href: "/jadwal",
-    label: "Jadwal",
+    href: "/laporan",
+    label: "Laporan",
     icon: (
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="3.5" y="5" width="17" height="15.5" rx="3" />
-        <path d="M3.5 9.5h17M8 3.5v3M16 3.5v3" />
+        <path d="M5 3.5h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2Z" />
+        <path d="M7 8h10M7 12h10M7 16h6" />
       </svg>
     ),
   },

@@ -77,7 +77,8 @@ export interface AssessmentResult {
   barriers: string[];
   motivation: string;
   readiness: { ready: number; confident: number };
-  riskFlag: boolean; // stres berat berkepanjangan → sarankan profesional
+  riskFlag: boolean; // skrining reflektif positif; bukan diagnosis
+  depressionScreenScore: number; // 0..6, bergaya PHQ-2; skrining, bukan diagnosis
 }
 
 /* ---------- Jadwal & kebiasaan ---------- */

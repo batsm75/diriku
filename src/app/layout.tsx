@@ -13,13 +13,13 @@ export const metadata: Metadata = {
     template: "%s · Diriku",
   },
   description:
-    "Diriku adalah teman kecil untuk pengenalan diri dan psikologi: asesmen singkat, jadwal harian yang disusun AI, kebiasaan versi 2 menit, alasan terbesar Anda, dan pendamping yang tidak menghakimi. Bukan diagnosis, bukan terapi.",
+    "Diriku adalah teman kecil untuk pengenalan diri dan psikologi: asesmen reflektif eksperimental, laporan pengenalan diri, minat karier, dan pendamping yang tidak menghakimi. Bukan diagnosis atau tes psikologi tervalidasi.",
   keywords: [
     "pengenalan diri",
     "asesmen kepribadian",
     "Big Five",
     "RIASEC",
-    "jadwal harian AI",
+    "laporan pengenalan diri",
     "pelacak kebiasaan",
     "streak kebiasaan",
     "jurnal mood",
@@ -47,13 +47,13 @@ export const metadata: Metadata = {
     siteName: "Diriku",
     title: "Diriku — Kenali dirimu, nyalakan lagi semangat berubah",
     description:
-      "Asesmen pengenalan diri, jadwal harian yang disusun AI, kebiasaan versi 2 menit, dan pendamping yang tidak menghakimi. Gratis, privat, bisa dipasang sebagai PWA.",
+      "Asesmen reflektif eksperimen, laporan profil dan minat karier, serta pendamping yang tidak menghakimi. Bukan alat diagnosis.",
   },
   twitter: {
     card: "summary_large_image",
     title: "Diriku — Kenali dirimu, nyalakan lagi semangat berubah",
     description:
-      "Asesmen pengenalan diri, jadwal harian yang disusun AI, kebiasaan versi 2 menit, dan pendamping yang tidak menghakimi.",
+      "Asesmen reflektif eksperimental, laporan pengenalan diri dan minat karier, bukan diagnosis.",
   },
   robots: {
     index: true,

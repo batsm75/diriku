@@ -23,7 +23,7 @@ const faqs = [
   },
   {
     q: "Berapa lama proses pengenalan dirinya?",
-    a: "Sekitar 5 menit total — dipadatkan seperti instrumen psikologi singkat: Big Five sepuluh pernyataan, RIASEC satu per tipe, lalu beberapa ketukan cepat. Anda boleh menjeda kapan saja dan melanjutkan dalam 7 hari — tidak ada yang hilang.",
+    a: "Sekitar beberapa menit. Versi eksperimen ini memakai butir refleksi buatan sendiri, belum tervalidasi sebagai instrumen psikologi baku. Hasil bukan diagnosis dan harus ditinjau psikolog.",
   },
   {
     q: "Bagaimana Diriku menjaga data saya?",
@@ -39,7 +39,7 @@ const faqs = [
   },
   {
     q: "Apakah bisa dipasang di layar utama ponsel?",
-    a: "Bisa. Diriku berupa PWA — pasang dari browser ponsel Anda, lalu jadwal dan kebiasaan tetap bisa dilihat serta dicentang walau sedang luring.",
+    a: "Bisa. Diriku berupa PWA — pasang dari browser ponsel Anda dan buka laporan pengenalan diri. Fitur offline bergantung pada data yang tersimpan di perangkat.",
   },
 ];
 
@@ -47,11 +47,11 @@ const steps = [
   { t: "Daftar & persetujuan", d: "Verifikasi usia 18+, persetujuan eksplisit atas data sensitif." },
   { t: "Minat, hobi, nilai", d: "Aktivitas yang bikin Anda bersemangat dan nilai hidup yang dipegang." },
   { t: "Kepribadian", d: "Lima dimensi Big Five — sepuluh pernyataan singkat." },
-  { t: "Minat karier & kekuatan", d: "Gaya RIASEC dan tiga kekuatan karakter utama." },
-  { t: "Kondisi emosi & pola", d: "Mood, energi, tidur, jam paling produktif, pemicu menunda." },
+  { t: "Minat karier & kekuatan", d: "Refleksi RIASEC, hobi, bidang impian, dan keterampilan yang dapat dieksplorasi." },
+  { t: "Refleksi suasana hati", d: "Pertanyaan suasana hati dua minggu terakhir untuk bahan diskusi, bukan diagnosis." },
   { t: "Hambatan & alasan terbesar", d: "Mengapa dulu berhenti, dan mengapa kini ingin berubah." },
-  { t: "Batasan jadwal", d: "Jam kuliah/kerja, jam tidur, hari sibuk." },
-  { t: "Profil & jadwal awal", d: "AI menyusun jadwal personal — Anda tinggal menyetujui." },
+  { t: "Hobi & pekerjaan impian", d: "Tulis sendiri kegiatan yang disukai dan bidang yang ingin dijajaki." },
+  { t: "Laporan pengenalan diri", d: "Baca analisis reflektif dan simpan/cetak laporan sebagai PDF untuk ditinjau psikolog." },
 ];
 
 const features = [
@@ -62,8 +62,8 @@ const features = [
   },
   {
     icon: IconCalendar,
-    t: "Jadwal harian yang disusun AI",
-    d: "Blok waktu lahir dari hasil asesmen dan batasan Anda. Geser, tambah, hapus — AI menyesuaikan sisa harinya. Setiap kebiasaan punya versi 2 menit.",
+    t: "Laporan analisis yang bisa disimpan",
+    d: "Ringkasan reflektif tentang kepribadian, minat, arah karier, keterampilan eksplorasi, serta jawaban terbuka tentang hobi dan pekerjaan impian. Cetak atau simpan ke PDF untuk dibawa saat konsultasi.",
   },
   {
     icon: IconFlame,
@@ -93,12 +93,12 @@ const features = [
   {
     icon: IconChart,
     t: "Evaluasi mingguan",
-    d: "Ringkasan konsistensi, penyebab hambatan, dan rekomendasi penyesuaian jadwal. Anda menyetujui atau menolak — kendali tetap di tangan Anda.",
+    d: "Ringkasan refleksi dan jawaban asesmen yang dapat dibaca bersama psikolog; bukan diagnosis atau rekomendasi klinis.",
   },
   {
     icon: IconOffline,
     t: "PWA: luring & hemat data",
-    d: "Pasang di layar utama, lihat jadwal dan centang kebiasaan tanpa internet. Sinkron otomatis saat tersambung. Cadangan ke awan bersifat opsional.",
+    d: "Pasang di layar utama dan akses laporan pengenalan diri. Cadangan ke awan bersifat opsional.",
   },
 ];
 
@@ -129,7 +129,7 @@ export default function HomePage() {
         operatingSystem: "Web",
         inLanguage: "id",
         description:
-          "Web app pengenalan diri dan psikologi dengan AI pendamping: asesmen singkat, jadwal harian personal, kebiasaan versi 2 menit, alasan terbesar, mood & jurnal, dan mode krisis. Bukan diagnosis, bukan terapi.",
+          "Aplikasi refleksi diri eksperimental dengan laporan minat karier dan kepribadian untuk ditinjau psikolog. Bukan tes tervalidasi, diagnosis, atau terapi.",
         offers: { "@type": "Offer", price: "0", priceCurrency: "IDR" },
         browserRequirements: "Mendukung browser modern",
       },
@@ -216,10 +216,8 @@ export default function HomePage() {
 
               <Reveal delay={560}>
                 <p className="mt-6 max-w-xl text-[1.05rem] leading-relaxed text-[color:var(--text-muted)]">
-                  Kenali minat, kepribadian, dan hambatanmu lewat asesmen singkat. Diriku
-                  menyusun jadwal harian yang personal, menjaga kebiasaan tetap hidup dengan
-                  versi 2 menit, dan mengingatkan kembali <em className="display-italic text-[color:var(--text)]">alasan terbesarmu</em> saat
-                  semangat menurun.
+                  Kenali minat, kepribadian, dan hambatanmu lewat asesmen reflektif. Diriku
+                  menyusun laporan tentang kemungkinan arah karier yang bisa kamu bawa untuk ditinjau psikolog. Kamu juga dapat mencatat <em className="display-italic text-[color:var(--text)]">alasan terbesarmu</em> untuk berubah.
                 </p>
               </Reveal>
 
@@ -495,7 +493,7 @@ export default function HomePage() {
               Hari ini cukup satu langkah kecil.
             </h2>
             <p className="mx-auto mt-4 max-w-xl text-[color:var(--text-muted)]">
-              Buat akun, jawab asesmen pertama, dan lihat jadwal awal Anda tersusun.
+              Buat akun, jawab asesmen, lalu tinjau laporan pengenalan diri dan simpan sebagai PDF.
               Gratis, tanpa kartu kredit, bisa dihapus kapan saja.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">

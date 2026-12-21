@@ -1,8 +1,7 @@
 /* ============================================================
-   Bank asesmen Diriku — 6 sesi singkat, ±5 menit total
+   Bank refleksi eksperimen Diriku — enam bagian singkat, bukan instrumen klinis tervalidasi
    (PRD §7 & §6.2). Dipadatkan dengan pendekatan ala psikolog:
-   instrumen bentuk pendek — Big Five 10 butir (gaya TIPI,
-   dua butir per dimensi), RIASEC satu butir per tipe,
+   instrumen bentuk pendek — Big Five 10 butir buatan sendiri dan RIASEC satu butir per tipe,
    pilihan paksa sedikit, tanpa kolom teks opsional yang
    tidak terpakai. Butir disusun sendiri sebagai inspirasi
    kerangka ilmiah — bukan tes psikologi baku, bukan diagnosis.
@@ -46,7 +45,7 @@ export interface Step {
   questions: Question[];
 }
 
-export const BANK_VERSION = 1;
+export const BANK_VERSION = 2;
 
 /** Skala seragam semua pernyataan setuju: 1 = kiri, 5 = kanan. */
 const SCALE_1_5: Question["scaleLabels"] = ["Sangat tidak setuju", "Sangat setuju"];
@@ -82,7 +81,7 @@ export const BANK: Step[] = [
         id: "interests",
         type: "multi",
         title: "Aktivitas mana yang bikin kamu lupa waktu?",
-        hint: "Pilih sampai lima.",
+        hint: "Pilih sampai lima. Ini minat yang kamu laporkan sendiri, bukan ukuran bakat objektif.",
         required: true,
         max: 5,
         options: [
@@ -244,7 +243,7 @@ export const BANK: Step[] = [
         id: "strengths",
         type: "multi",
         title: "Kekuatan mana yang paling terasa dirimu?",
-        hint: "Pilih tiga — ini yang akan dipakai AI untuk membangun jadwalmu.",
+        hint: "Pilih tiga untuk membantu refleksi kekuatan yang kamu rasakan.",
         max: 3,
         options: [
           { value: "ingin_tahu", label: "Rasa ingin tahu" },
@@ -257,6 +256,55 @@ export const BANK: Step[] = [
           { value: "optimisme", label: "Optimisme" },
           { value: "disiplin", label: "Disiplin" },
           { value: "bangkit", label: "Bangkit dari kegagalan" },
+        ],
+      },
+    ],
+  },
+
+  /* ---------- 4. Skrining singkat & minat karier terbuka ---------- */
+  {
+    id: "refleksi",
+    title: "Refleksi diri & arah minat",
+    subtitle: "Jawaban ini membantu bahan diskusi; bukan diagnosis atau tes baku.",
+    minutes: 1,
+    required: true,
+    questions: [
+      {
+        id: "hobby_text",
+        type: "text",
+        title: "Hobi atau kegiatan apa yang paling kamu nikmati?",
+        hint: "Boleh tulis beberapa, termasuk kegiatan yang ingin dicoba.",
+        placeholder: "Misalnya: menggambar, merawat tanaman, mengutak-atik komputer…",
+      },
+      {
+        id: "dream_job",
+        type: "text",
+        title: "Pekerjaan atau bidang impianmu apa?",
+        hint: "Tulis bebas; tidak harus sudah yakin atau realistis saat ini.",
+        placeholder: "Misalnya: dokter hewan, animator, pengusaha kuliner…",
+      },
+      {
+        id: "low_interest_2w",
+        type: "single",
+        title: "Dalam dua minggu terakhir, seberapa sering kamu kehilangan minat atau kesenangan melakukan sesuatu?",
+        hint: "Pertanyaan skrining singkat bergaya PHQ-2; bukan diagnosis. Pilih frekuensi yang paling mendekati.",
+        options: [
+          { value: "0", label: "Tidak pernah" },
+          { value: "1", label: "Beberapa hari" },
+          { value: "2", label: "Lebih dari separuh hari" },
+          { value: "3", label: "Hampir setiap hari" },
+        ],
+      },
+      {
+        id: "low_mood_2w",
+        type: "single",
+        title: "Dalam dua minggu terakhir, seberapa sering kamu merasa sedih, murung, atau putus asa?",
+        hint: "Pertanyaan skrining singkat bergaya PHQ-2; bukan diagnosis. Pilih frekuensi yang paling mendekati.",
+        options: [
+          { value: "0", label: "Tidak pernah" },
+          { value: "1", label: "Beberapa hari" },
+          { value: "2", label: "Lebih dari separuh hari" },
+          { value: "3", label: "Hampir setiap hari" },
         ],
       },
     ],
@@ -391,45 +439,7 @@ export const BANK: Step[] = [
     ],
   },
 
-  /* ---------- 6. Batasan jadwal ---------- */
-  {
-    id: "batasan",
-    title: "Batasan jadwal",
-    subtitle: "Agar jadwal yang disusun muat di hidup nyata.",
-    minutes: 0.5,
-    required: false,
-    questions: [
-      {
-        id: "wake",
-        type: "time",
-        title: "Jam kamu biasanya bangun?",
-        placeholder: "06:30",
-      },
-      {
-        id: "sleep_time",
-        type: "time",
-        title: "Jam kamu ingin tidur?",
-        placeholder: "22:30",
-      },
-      {
-        id: "busy_days",
-        type: "days",
-        title: "Hari apa yang paling sibuk?",
-        hint: "Ketuk untuk memilih.",
-      },
-      {
-        id: "free_hours",
-        type: "single",
-        title: "Rata-rata jam bebas per hari?",
-        options: [
-          { value: "lt2", label: "Kurang dari 2 jam" },
-          { value: "2_4", label: "2–4 jam" },
-          { value: "4_6", label: "4–6 jam" },
-          { value: "gt6", label: "Lebih dari 6 jam" },
-        ],
-      },
-    ],
-  },
+
 ];
 
 export const TOTAL_MINUTES = BANK.reduce((sum, s) => sum + s.minutes, 0);

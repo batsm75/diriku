@@ -33,3 +33,23 @@ yarn-error.log*
 
 # python
 __pycache__/
+
+# Generated media for the Diriku 3D film (kept locally / delivered via Dropbox)
+.render3d/
+film-diriku-3d/node_modules
+film-diriku-3d/character-frames/
+film-diriku-3d/*.mp4
+film-diriku-3d/mix.wav
+film-diriku-3d/voice-length-test.wav
+film-diriku-3d/preview-*.jpg
+film-diriku-3d/check-final-*.jpg
+film-diriku-3d/actor-preview.jpg
+
+# Local-only Android experiment artifacts
+/android/
+/Diriku-Android-Test-Source.zip
+
+# Prior media/project workspaces are not part of the web application
+/film-diriku-3d/
+/google_drive/
+/lemo-opuscar/
