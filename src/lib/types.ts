@@ -16,7 +16,8 @@ export interface ConsentFlags {
 
 export interface Profile {
   nickname: string;
-  birthDate: string; // "YYYY-MM-DD" — verifikasi 18+ saat daftar
+  birthDate?: string; // "YYYY-MM-DD" — disimpan terenkripsi lokal saja
+  zodiac?: string; // hasil turunan dari tanggal lahir; bukan inferensi psikometri
   timezone: string;
   language: "id";
   consents: ConsentFlags;

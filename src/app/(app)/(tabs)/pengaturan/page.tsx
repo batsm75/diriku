@@ -229,6 +229,7 @@ export default function PengaturanPage() {
 
   const version = process.env.NEXT_PUBLIC_APP_VERSION ?? "dev";
   const age = (() => {
+    if (!state.profile.birthDate) return null;
     const [y, m, d] = state.profile.birthDate.split("-").map(Number);
     if (!y) return null;
     const now = new Date();

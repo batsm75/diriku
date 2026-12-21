@@ -164,6 +164,13 @@ export function riasecLabel(code: string): string {
     .join(" · ");
 }
 
+/** Full six-type profile ordered by item response (descriptive, not normed). */
+export function rankRiasec(scores: Riasec): { code: keyof Riasec; label: string; score: number; fields: string[] }[] {
+  return (["R", "I", "A", "S", "E", "C"] as (keyof Riasec)[])
+    .map((code) => ({ code, label: RIASEC_LABELS[code], score: scores[code], fields: RIASEC_FIELDS[code] ?? [] }))
+    .sort((a, b) => b.score - a.score);
+}
+
 const band = (v: number): "rendah" | "sedang" | "tinggi" =>
   v >= 66 ? "tinggi" : v >= 34 ? "sedang" : "rendah";
 

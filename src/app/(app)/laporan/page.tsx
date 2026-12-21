@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useApp } from "@/lib/store";
-import { careerSkillSuggestions, explainProfile, riasecFields, riasecLabel } from "@/lib/assessment/score";
+import { careerSkillSuggestions, explainProfile, rankRiasec, riasecFields, riasecLabel } from "@/lib/assessment/score";
 import { exportJSON } from "@/lib/export";
 import { Radar } from "@/components/radar";
 import { Wordmark } from "@/components/logo";
@@ -33,6 +33,11 @@ export default function LaporanPage() {
   }
 
   const narrative = explainProfile(result);
+  const allInterestTypes = rankRiasec(result.riasec);
+  const topInterestTypes = allInterestTypes.slice(0, 3);
+  const hobby = String(state.assessment?.answers.hobby_text || "").trim();
+  const dreamJob = String(state.assessment?.answers.dream_job || "").trim();
+  const reflectiveConclusion = `Dari jawaban yang kamu berikan, minat yang paling menonjol saat ini tampak pada ${topInterestTypes.map((item) => item.label.split(" — ")[0].toLowerCase()).join(", ")}. Kamu juga menyebut ${hobby ? `menikmati ${hobby}` : "belum menuliskan hobi tertentu"}${dreamJob ? ` dan tertarik pada bidang ${dreamJob}` : ""}. Ini bisa menjadi titik awal untuk mencoba proyek kecil, berbincang dengan orang yang bekerja di bidang terkait, lalu menilai sendiri apakah aktivitasnya terasa cocok. Anggap ini hipotesis untuk didiskusikan bersama psikolog/konselor karier, bukan kesimpulan klinis atau penetapan profesi.`;
   const today = new Date().toLocaleDateString("id-ID", {
     day: "numeric",
     month: "long",
@@ -65,7 +70,7 @@ export default function LaporanPage() {
       </header>
 
       {/* ---- ringkasan eksekutif ---- */}
-      <section className="mt-7">
+      <section className="report-page report-first mt-7">
         <h2 className="display text-xl">Ringkasan</h2>
         <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {(
@@ -91,7 +96,7 @@ export default function LaporanPage() {
       </section>
 
       {/* ---- kepribadian ---- */}
-      <section className="mt-7">
+      <section className="report-page mt-7">
         <h2 className="display text-xl">Kepribadian (Big Five)</h2>
         <div className="mt-3 flex flex-col items-center gap-5 sm:flex-row">
           <Radar bigFive={result.bigFive} />
@@ -121,7 +126,7 @@ export default function LaporanPage() {
       </section>
 
       {/* ---- minat, kekuatan, nilai ---- */}
-      <section className="mt-7 grid gap-5 sm:grid-cols-2">
+      <section className="report-page mt-7 grid gap-5 sm:grid-cols-2">
         <div>
           <h2 className="display text-xl">Kekuatan utama</h2>
           <ol className="mt-2.5 space-y-1.5 text-sm">
@@ -152,11 +157,24 @@ export default function LaporanPage() {
         </div>
       </section>
 
-      <section className="mt-7">
+      <section className="report-page mt-7">
         <h2 className="display text-xl">Minat, bakat yang dirasakan &amp; arah karier</h2>
         <p className="mt-2 text-sm leading-relaxed text-[color:var(--text-muted)]">
           Ini hipotesis eksplorasi dari minat yang kamu pilih, bukan pengukuran bakat objektif atau rekomendasi profesi final.
         </p>
+        <div className="mt-4 rounded-xl border border-[color:var(--border)] p-4">
+          <h3 className="font-semibold">Profil minat lengkap · RIASEC 6 tipe</h3>
+          <p className="mt-1 text-xs text-[color:var(--text-faint)]">Urutan berdasarkan jawaban pada enam butir eksploratif; skor respons 0–100 bukan persentil atau hasil norma.</p>
+          <ol className="mt-3 space-y-2 text-sm">
+            {allInterestTypes.map((item, index) => (
+              <li key={item.code} className="flex gap-2">
+                <strong className="w-5 shrink-0 text-[color:var(--accent)]">{item.code}</strong>
+                <span><b>{index + 1}. {item.label.split(" — ")[0]}</b> · {item.score}/100 — bidang eksplorasi: {item.fields.join(", ")}</span>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-3 text-sm"><strong>Kombinasi lengkap:</strong> {allInterestTypes.map((item) => item.code).join("–")}. Kode tiga huruf {result.riasecCode} tetap ditampilkan sebagai ringkasan minat teratas.</p>
+        </div>
         <p className="mt-2 text-sm"><strong>Bidang yang mungkin dieksplorasi:</strong> {riasecFields(result.riasecCode).join(", ") || "Belum cukup data"}.</p>
         <p className="mt-2 text-sm"><strong>Keterampilan yang dapat dicoba:</strong> {careerSkillSuggestions(result.riasecCode).join(", ") || "Belum cukup data"}.</p>
         <p className="mt-2 text-sm"><strong>Hobi/kegiatan yang kamu tulis:</strong> {String(state.assessment?.answers.hobby_text || "Belum diisi")}</p>
@@ -164,14 +182,14 @@ export default function LaporanPage() {
         <p className="mt-2 text-sm"><strong>Kegiatan untuk dicoba:</strong> proyek mini yang menggabungkan minat teratasmu, berbicara dengan praktisi bidang, dan mencoba satu kelas/proyek pemula sebelum mengambil keputusan.</p>
       </section>
 
-      <section className="mt-7 rounded-xl border border-[color:var(--border)] p-4">
+      <section className="report-page mt-7 rounded-xl border border-[color:var(--border)] p-4">
         <h2 className="display text-xl">Skrining suasana hati (bukan diagnosis)</h2>
         <p className="mt-2 text-sm leading-relaxed">PHQ-2 gaya refleksi dua minggu: {state.assessment?.answers.low_interest_2w !== undefined && state.assessment?.answers.low_mood_2w !== undefined ? `skor ${result.depressionScreenScore ?? 0}/6` : "belum diisi"}. Skor 3 atau lebih hanya menandakan perlunya evaluasi lebih lanjut; tidak membuktikan depresi. Respons ini tidak menilai risiko bunuh diri.</p>
         {result.riskFlag && <p className="mt-3 text-sm font-semibold text-[color:var(--danger)]">Disarankan menghubungi psikolog/tenaga kesehatan jiwa untuk penilaian langsung. Jika ada bahaya segera, hubungi layanan darurat 112 atau Healing119 (119 ekstensi 8).</p>}
       </section>
 
       {/* ---- kondisi & hambatan ---- */}
-      <section className="mt-7">
+      <section className="report-page mt-7">
         <h2 className="display text-xl">Kondisi &amp; peta hambatan</h2>
         <p className="mt-2 text-sm leading-relaxed text-[color:var(--text-muted)]">
           Mood {result.emotion.mood}/5 · Energi {result.emotion.energy}/5 · Tidur{" "}
@@ -188,7 +206,7 @@ export default function LaporanPage() {
 
       {/* ---- alasan terbesar ---- */}
       {state.why && (
-        <section className="mt-7">
+        <section className="report-page mt-7">
           <h2 className="display text-xl">Alasan terbesar</h2>
           <p className="display-italic mt-2 border-l-2 border-[color:var(--amber)] pl-4 text-base leading-relaxed">
             “{state.why}”
@@ -197,7 +215,7 @@ export default function LaporanPage() {
       )}
 
       {/* ---- narasi ---- */}
-      <section className="mt-7">
+      <section className="report-page mt-7">
         <h2 className="display text-xl">Penjelasan</h2>
         <div className="mt-2 space-y-3">
           {narrative.map((p, i) => (
@@ -210,7 +228,7 @@ export default function LaporanPage() {
 
       {/* ---- evaluasi terakhir ---- */}
       {state.weeklyReviews[0] && (
-        <section className="mt-7">
+        <section className="report-page mt-7">
           <h2 className="display text-xl">Evaluasi mingguan terakhir</h2>
           <p className="mt-2 text-sm leading-relaxed text-[color:var(--text-muted)]">
             {state.weeklyReviews[0].summary}
@@ -222,8 +240,14 @@ export default function LaporanPage() {
         </section>
       )}
 
+      <section className="report-page mt-7">
+        <h2 className="display text-xl">Kesimpulan reflektif</h2>
+        <p className="mt-3 rounded-xl border-l-2 border-[color:var(--accent)] bg-[color:var(--surface)] p-4 text-sm leading-relaxed">{reflectiveConclusion}</p>
+        <p className="mt-3 text-xs text-[color:var(--text-faint)]">Disampaikan dengan bahasa reflektif dan suportif; bukan pendapat profesional atau diagnosis psikologis.</p>
+      </section>
+
       {/* ---- disclaimer ---- */}
-      <footer className="mt-10 border-t border-[color:var(--border-strong)] pt-5 text-[0.75rem] leading-relaxed text-[color:var(--text-faint)]">
+      <footer className="report-page mt-10 border-t border-[color:var(--border-strong)] pt-5 text-[0.75rem] leading-relaxed text-[color:var(--text-faint)]">
         <p>
           <strong>Catatan profesional:</strong> Laporan reflektif Diriku ini bukan laporan psikologis klinis, diagnosis, atau tes bakat/kepribadian berstandar normatif. Butir Big Five dan RIASEC di sini belum tervalidasi dan tidak boleh disebut hasil tes standar. Skrining suasana hati bergaya PHQ-2 bukan diagnosis dan perlu diverifikasi psikolog; interpretasi, kesesuaian bahasa/budaya, serta kesimpulan wajib ditinjau psikolog berlisensi secara langsung sebelum dipakai untuk keputusan klinis atau karier.
         </p>

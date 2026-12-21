@@ -167,7 +167,7 @@ export default function HomePage() {
               Masuk
             </Link>
             <Link href="/daftar" className="btn btn-primary !py-2.5 !px-5">
-              Mulai gratis
+              Daftar
             </Link>
           </div>
         </div>

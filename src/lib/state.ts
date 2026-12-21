@@ -2,25 +2,28 @@ import type { AppState, ConsentFlags, Profile } from "./types";
 import { decryptJSON, encryptJSON } from "./crypto";
 
 /** Bagian state yang wajib terenkripsi di penyimpanan (PRD §12 & Kriteria 8). */
-export type SensitiveKeys = "assessment" | "journals" | "chat" | "why";
+export type SensitiveKeys = "assessment" | "journals" | "chat" | "why" | "profile";
 
 export type SerializedState = Omit<AppState, SensitiveKeys> & {
-  vault: Record<SensitiveKeys, string>;
+  profile?: Profile; // legacy plaintext field; migrated into vault on next save
+  vault: Partial<Record<SensitiveKeys, string>>;
 };
 
-const SENSITIVE_LIST: SensitiveKeys[] = ["assessment", "journals", "chat", "why"];
+const SENSITIVE_LIST: SensitiveKeys[] = ["assessment", "journals", "chat", "why", "profile"];
 
 export function freshState(input: {
   email: string;
   userId: string;
   nickname: string;
   birthDate: string;
+  zodiac: string;
   consents: ConsentFlags;
 }): AppState {
   const now = Date.now();
   const profile: Profile = {
     nickname: input.nickname,
     birthDate: input.birthDate,
+    zodiac: input.zodiac,
     timezone:
       typeof Intl !== "undefined"
         ? Intl.DateTimeFormat().resolvedOptions().timeZone
@@ -72,12 +75,13 @@ export async function packState(
   state: AppState,
   key: CryptoKey
 ): Promise<SerializedState> {
-  const { assessment, journals, chat, why, ...rest } = state;
+  const { assessment, journals, chat, why, profile, ...rest } = state;
   const vault = {} as Record<SensitiveKeys, string>;
   vault.assessment = await encryptJSON(key, assessment);
   vault.journals = await encryptJSON(key, journals);
   vault.chat = await encryptJSON(key, chat);
   vault.why = await encryptJSON(key, why);
+  vault.profile = await encryptJSON(key, profile);
   return { ...rest, updatedAt: Date.now(), vault };
 }
 
@@ -87,13 +91,15 @@ export async function unpackState(
   key: CryptoKey
 ): Promise<AppState> {
   const { vault, ...rest } = doc;
-  const [assessment, journals, chat, why] = await Promise.all([
-    decryptJSON<AppState["assessment"]>(key, vault.assessment),
-    decryptJSON<AppState["journals"]>(key, vault.journals),
-    decryptJSON<AppState["chat"]>(key, vault.chat),
-    decryptJSON<string>(key, vault.why),
+  const legacyProfile = (doc as SerializedState).profile;
+  const [assessment, journals, chat, why, profile] = await Promise.all([
+    decryptJSON<AppState["assessment"]>(key, vault.assessment!),
+    decryptJSON<AppState["journals"]>(key, vault.journals!),
+    decryptJSON<AppState["chat"]>(key, vault.chat!),
+    decryptJSON<string>(key, vault.why!),
+    vault.profile ? decryptJSON<Profile>(key, vault.profile) : Promise.resolve(legacyProfile ?? (rest as AppState).profile),
   ]);
-  return { ...rest, assessment, journals, chat, why };
+  return { ...rest, profile, assessment, journals, chat, why };
 }
 
 export const SENSITIVE_FIELDS = SENSITIVE_LIST;

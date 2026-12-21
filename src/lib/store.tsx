@@ -22,6 +22,8 @@ import {
   readSession,
   resetLocalAccount,
   unlockAccount,
+  unlockIdentityAccount,
+  zodiacFromBirthDate,
 } from "./auth";
 import { deriveKeyBytes, importKey, verifyPassword } from "./crypto";
 import { saveKeyBytes } from "./auth";
@@ -108,19 +110,23 @@ function LockScreen({
   onUnlock,
 }: {
   email: string;
-  onUnlock: (password: string) => Promise<void>;
+  onUnlock: (fullName: string, birthDate: string, zodiac: string, password: string) => Promise<void>;
 }) {
+  const identityMode = email.endsWith("@local.diriku");
+  const [fullName, setFullName] = useState("");
+  const [birthDate, setBirthDate] = useState("");
+  const zodiac = birthDate ? zodiacFromBirthDate(birthDate) : "";
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!password || busy) return;
+    if (busy || (identityMode ? !fullName.trim() || !birthDate || !zodiac : !password)) return;
     setBusy(true);
     setError(null);
     try {
-      await onUnlock(password);
+      await onUnlock(fullName, birthDate, zodiac, password);
     } catch (err) {
       setError(err instanceof AuthError ? err.message : "Gagal membuka kunci.");
       setBusy(false);
@@ -146,37 +152,26 @@ function LockScreen({
         </span>
         <h1 className="display mt-5 text-2xl">Aplikasi terkunci</h1>
         <p className="mt-2 text-sm text-[color:var(--text-muted)]">
-          Data di perangkat ini terenkripsi. Masukkan kata sandi untuk membukanya.
+          {identityMode ? "Masukkan nama lengkap dan tanggal lahir yang terkait dengan profil lokal ini." : "Data akun lama terenkripsi. Masukkan kata sandi untuk membukanya."}
         </p>
-        <p className="mt-4 rounded-xl border border-[color:var(--border)] bg-[color:var(--surface)] px-4 py-3 text-sm">
-          {email}
-        </p>
-        <label className="mt-4 block text-sm font-medium" htmlFor="unlock-pw">
-          Kata sandi
-        </label>
-        <input
-          id="unlock-pw"
-          type="password"
-          className="field mt-2"
-          autoComplete="current-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="••••••••"
-          autoFocus
-        />
+        {!identityMode && <p className="mt-4 rounded-xl border border-[color:var(--border)] bg-[color:var(--surface)] px-4 py-3 text-sm">Akun lama</p>}
+        {identityMode ? <>
+          <label className="mt-4 block text-sm font-medium" htmlFor="unlock-name">Nama lengkap</label>
+          <input id="unlock-name" className="field mt-2" autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)} />
+          <label className="mt-4 block text-sm font-medium" htmlFor="unlock-birth">Tanggal lahir</label>
+          <input id="unlock-birth" type="date" className="field mt-2" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} max={new Date().toISOString().slice(0, 10)} />
+          {zodiac && <p className="mt-2 text-xs text-[color:var(--text-faint)]">Zodiak terhitung: {zodiac}</p>}
+        </> : <>
+          <label className="mt-4 block text-sm font-medium" htmlFor="unlock-pw">Kata sandi</label>
+          <input id="unlock-pw" type="password" className="field mt-2" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" autoFocus />
+        </>}
         {error && (
           <p className="slide-up mt-3 text-sm text-[color:var(--danger)]">{error}</p>
         )}
         <button type="submit" className="btn btn-primary mt-5 w-full" disabled={busy}>
-          {busy ? "Membuka…" : "Buka kunci"}
+          {busy ? "Membuka…" : "Buka profil"}
         </button>
-        <button
-          type="button"
-          onClick={forgot}
-          className="mt-4 w-full text-center text-xs text-[color:var(--text-faint)] underline underline-offset-4 hover:text-[color:var(--text-muted)]"
-        >
-          Lupa kata sandi? Mulai ulang dari nol
-        </button>
+        {!identityMode && <button type="button" onClick={forgot} className="mt-4 w-full text-center text-xs text-[color:var(--text-faint)] underline underline-offset-4 hover:text-[color:var(--text-muted)]">Lupa kata sandi? Mulai ulang dari nol</button>}
       </form>
     </div>
   );
@@ -293,8 +288,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [flush, router]);
 
   const unlock = useCallback(
-    async (password: string) => {
-      const unlocked = await unlockAccount(lockEmail, password);
+    async (fullName: string, birthDate: string, zodiac: string, password: string) => {
+      const identityMode = lockEmail.endsWith("@local.diriku");
+      const unlocked = identityMode
+        ? await unlockIdentityAccount(lockEmail, fullName, birthDate, zodiac)
+        : await unlockAccount(lockEmail, password);
       const kb = readKeyBytes(lockEmail);
       if (!kb) throw new AuthError("Kunci tidak ditemukan.");
       keyRef.current = await importKey(kb);

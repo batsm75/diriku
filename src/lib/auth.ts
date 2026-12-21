@@ -130,7 +130,96 @@ export function ageFromBirthDate(birthDate: string): number {
   return age;
 }
 
-/* ---------------- registrasi ---------------- */
+/* ---------------- identitas lokal untuk login (tanpa server/cloud) ---------------- */
+
+export function zodiacFromBirthDate(birthDate: string): string {
+  const [, monthRaw, dayRaw] = birthDate.split("-");
+  const month = Number(monthRaw);
+  const day = Number(dayRaw);
+  if (!month || !day || month > 12 || day > 31) return "";
+  if ((month === 3 && day >= 21) || (month === 4 && day <= 19)) return "Aries";
+  if ((month === 4 && day >= 20) || (month === 5 && day <= 20)) return "Taurus";
+  if ((month === 5 && day >= 21) || (month === 6 && day <= 20)) return "Gemini";
+  if ((month === 6 && day >= 21) || (month === 7 && day <= 22)) return "Cancer";
+  if ((month === 7 && day >= 23) || (month === 8 && day <= 22)) return "Leo";
+  if ((month === 8 && day >= 23) || (month === 9 && day <= 22)) return "Virgo";
+  if ((month === 9 && day >= 23) || (month === 10 && day <= 22)) return "Libra";
+  if ((month === 10 && day >= 23) || (month === 11 && day <= 21)) return "Scorpio";
+  if ((month === 11 && day >= 22) || (month === 12 && day <= 21)) return "Sagittarius";
+  if ((month === 12 && day >= 22) || (month === 1 && day <= 19)) return "Capricorn";
+  if ((month === 1 && day >= 20) || (month === 2 && day <= 18)) return "Aquarius";
+  return "Pisces";
+}
+
+function identitySecret(fullName: string, birthDate: string, zodiac: string): string {
+  return `${fullName.trim().normalize("NFKC").toLocaleLowerCase("id-ID")}::${birthDate}::${zodiac}`;
+}
+
+async function identityAccountId(fullName: string, birthDate: string, zodiac: string): Promise<string> {
+  const bytes = new TextEncoder().encode(identitySecret(fullName, birthDate, zodiac));
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+  const hex = Array.from(digest, (b) => b.toString(16).padStart(2, "0")).join("");
+  return `local-${hex}@local.diriku`;
+}
+
+export async function registerIdentityAccount(input: {
+  fullName: string;
+  birthDate: string;
+  zodiac: string;
+  consents: ConsentFlags;
+}): Promise<AppState> {
+  const fullName = input.fullName.trim().replace(/\\s+/g, " ");
+  const zodiac = zodiacFromBirthDate(input.birthDate);
+  if (fullName.length < 3) throw new AuthError("Masukkan nama lengkap (minimal 3 karakter).");
+  if (!input.birthDate || ageFromBirthDate(input.birthDate) < 18) {
+    throw new AuthError("Diriku hanya untuk usia 18 tahun ke atas.");
+  }
+  if (!zodiac || input.zodiac !== zodiac) throw new AuthError("Zodiak tidak cocok dengan tanggal lahir.");
+
+  const localId = await identityAccountId(fullName, input.birthDate, zodiac);
+  if (await kvGet<AccountRecord>(accountKey(localId))) {
+    throw new AuthError("Profil ini sudah ada di perangkat. Silakan masuk dengan identitas yang sama.");
+  }
+  const salt = newSalt();
+  const secret = identitySecret(fullName, input.birthDate, zodiac);
+  const [verifier, keyB64] = await Promise.all([
+    deriveVerifier(secret, salt),
+    deriveKeyBytes(secret, salt),
+  ]);
+  const account: AccountRecord = { email: localId, salt, verifier, createdAt: Date.now(), userId: randomId() };
+  const state = freshState({
+    email: localId,
+    userId: account.userId,
+    nickname: fullName,
+    birthDate: input.birthDate,
+    zodiac,
+    consents: input.consents,
+  });
+  const key = await importKey(keyB64);
+  const doc = await packState(state, key);
+  await kvSet(accountKey(localId), account);
+  await kvSet(stateKey(localId), doc);
+  saveSession(localId);
+  saveKeyBytes(localId, keyB64);
+  resetAttempts(localId);
+  return state;
+}
+
+export async function loginIdentityAccount(fullName: string, birthDate: string, zodiac: string): Promise<AppState> {
+  if (ageFromBirthDate(birthDate) < 18) throw new AuthError("Diriku hanya untuk usia 18 tahun ke atas.");
+  const localId = await identityAccountId(fullName, birthDate, zodiac);
+  const { state } = await openAccount(localId, identitySecret(fullName, birthDate, zodiac));
+  return state;
+}
+
+export async function unlockIdentityAccount(localId: string, fullName: string, birthDate: string, zodiac: string): Promise<AppState> {
+  const expectedId = await identityAccountId(fullName, birthDate, zodiac);
+  if (expectedId !== localId) throw new AuthError("Identitas tidak cocok dengan akun lokal ini.");
+  const { state } = await openAccount(localId, identitySecret(fullName, birthDate, zodiac));
+  return state;
+}
+
+/* ---------------- registrasi akun email lama (migrasi) ---------------- */
 
 export async function registerAccount(input: {
   email: string;
@@ -168,6 +257,7 @@ export async function registerAccount(input: {
     userId: account.userId,
     nickname: input.nickname.trim(),
     birthDate: input.birthDate,
+    zodiac: zodiacFromBirthDate(input.birthDate),
     consents: input.consents,
   });
   const doc = await packState(state, key);
